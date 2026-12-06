@@ -37,7 +37,7 @@
     .topbar {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
-      padding: 14px 16px;
+      padding: 12px 14px;
       position: sticky;
       top: 0;
       z-index: 50;
@@ -49,18 +49,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 40px; height: 40px; border-radius: 10px;
+      width: 38px; height: 38px; border-radius: 10px;
       background: rgba(255,255,255,0.18);
       display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 800;
+      font-size: 19px; font-weight: 800; flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; }
-    .brand p { margin: 0; font-size: 12px; opacity: 0.9; }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; }
+    .brand p { margin: 0; font-size: 11.5px; opacity: 0.92; }
     .status-pill {
       font-size: 11px; padding: 4px 10px; border-radius: 999px;
       background: rgba(255,255,255,0.2); color: #fff;
@@ -70,7 +70,7 @@
     .dot.err { background: #f87171; }
     .dot.loading { background: #fbbf24; }
 
-    .container { max-width: 1120px; margin: 16px auto; padding: 0 12px; }
+    .container { max-width: 1120px; margin: 14px auto; padding: 0 12px; }
     .card {
       background: var(--card);
       border-radius: var(--radius);
@@ -81,7 +81,7 @@
     }
     .card-title {
       margin: 0 0 12px 0;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
       color: var(--primary-dark);
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -104,7 +104,7 @@
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 15px;
       background: #fff;
       color: var(--text);
       transition: border-color 0.15s;
@@ -115,6 +115,15 @@
       box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
     }
     input[readonly] { background: #f8fafc; color: #475569; }
+
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { padding-left: 44px; }
+    .pass-eye {
+      position: absolute; left: 8px;
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 4px 8px; font-size: 12px; font-weight: 700; color: #334155;
+      cursor: pointer; font-family: inherit;
+    }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -139,22 +148,35 @@
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
+    /* Wrapped responsive tabs so NOTHING is ever cut off on iPhone */
     .tabs {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
-      margin-bottom: 14px; scrollbar-width: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
     }
-    .tabs::-webkit-scrollbar { display: none; }
+    .tabs-admin {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 520px) {
+      .tabs-admin { grid-template-columns: repeat(2, 1fr); }
+    }
     .tab-btn {
-      white-space: nowrap;
-      padding: 9px 14px;
+      padding: 9px 8px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
       background: #fff;
       color: #475569;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      line-height: 1.3;
     }
     .tab-btn.active {
       background: var(--primary);
@@ -163,7 +185,7 @@
     }
 
     .badge {
-      display: inline-flex; align-items: center; padding: 3px 9px;
+      display: inline-flex; align-items: center; padding: 3px 8px;
       border-radius: 999px; font-size: 11px; font-weight: 700;
     }
     .badge-green { background: #dcfce7; color: #166534; }
@@ -205,6 +227,7 @@
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #cbd5e1;
       font-weight: 800; font-size: 14px; color: var(--primary-dark);
+      flex-wrap: wrap; gap: 6px;
     }
 
     .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
@@ -253,14 +276,19 @@
       background: linear-gradient(135deg, #f0fdfa, #ecfeff);
       border: 1px solid #99f6e4;
       border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
       font-size: 13px;
     }
     .progress-bar {
       width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 8px;
     }
     .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.2s; }
+    .admin-quick-bar {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -302,16 +330,19 @@
     <div id="panelLogin" class="card">
       <h2 class="card-title">تسجيل دخول رب الأسرة</h2>
       <div class="alert alert-info">
-        أدخل <strong>رقم الهوية</strong> وكلمة المرور. كلمة المرور الافتراضية عند أول دخول هي <strong>1234</strong>، وسيُطلب منك تغييرها فوراً لحماية بيانات أسرتك.
+        أدخل <strong>رقم الهوية</strong> وكلمة المرور. كلمة المرور الافتراضية عند أول دخول هي <strong>1234</strong>، وسيُجبرك النظام على تغييرها فوراً (من 4 إلى 6 خانات)، ويمكنك بعدها تغييرها مرة كل <strong>أسبوعين (14 يوماً)</strong>.
       </div>
       <div class="grid grid-2">
         <div class="form-group">
           <label>رقم هوية رب الأسرة</label>
-          <input type="tel" id="loginId" placeholder="مثال: 900963257" inputmode="numeric" />
+          <input type="tel" id="loginId" placeholder="مثال: 804529733" inputmode="numeric" />
         </div>
         <div class="form-group">
           <label>كلمة المرور</label>
-          <input type="password" id="loginPass" placeholder="الافتراضية: 1234" />
+          <div class="pass-wrap">
+            <input type="password" id="loginPass" placeholder="الافتراضية: 1234" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            <button type="button" class="pass-eye" onclick="togglePassVisibility('loginPass', this)">إظهار</button>
+          </div>
         </div>
       </div>
       <div class="mt-3">
@@ -336,33 +367,43 @@
       <h2 class="card-title">دخول مدير المخيم</h2>
       <div class="form-group">
         <label>كلمة مرور الإدارة</label>
-        <input type="password" id="adminPassInput" placeholder="أدخل كلمة مرور المدير" />
+        <div class="pass-wrap">
+          <input type="password" id="adminPassInput" placeholder="أدخل كلمة مرور المدير" autocapitalize="none" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter') adminLogin()" />
+          <button type="button" class="pass-eye" onclick="togglePassVisibility('adminPassInput', this)">إظهار</button>
+        </div>
       </div>
       <div class="mt-3">
-        <button class="btn btn-primary btn-block" onclick="adminLogin()">دخول لوحة التحكم</button>
+        <button class="btn btn-primary btn-block" id="btnAdminLogin" onclick="adminLogin()">دخول لوحة التحكم</button>
       </div>
-      <p class="text-muted mt-2">كلمة المرور الافتراضية للمدير: <code>admin2026</code> (يمكنك تغييرها من تبويب الإعدادات فور الدخول).</p>
+      <p class="text-muted mt-2">كلمة المرور الافتراضية للمدير: <code>admin2026</code> (اضغط "إظهار" للتأكد من الأحرف الصحيحة بدون مسافات).</p>
     </div>
   </div>
 
   <!-- ================= FORCE PASSWORD CHANGE VIEW ================= -->
   <div id="viewForcePass" class="card hidden">
-    <h2 class="card-title">تغيير كلمة المرور الافتراضية (إجباري)</h2>
+    <h2 class="card-title">🔒 تغيير كلمة المرور الافتراضية (إجباري عند أول دخول)</h2>
     <div class="alert alert-warn">
-      مرحباً <strong id="forcePassName"></strong>، لحماية خصوصية بيانات أسرتك يرجى تعيين كلمة مرور جديدة خاصة بك مكونة من <strong>4 إلى 6 خانات</strong> (أرقام أو أحرف) وتجنب استخدام 1234.
+      مرحباً <strong id="forcePassName"></strong>، لحماية خصوصية بيانات أسرتك يجب تعيين كلمة مرور جديدة خاصة بك مكونة من <strong>4 إلى 6 خانات</strong> وتجنب استخدام 1234.<br>
+      <span class="text-muted">ملاحظة: بعد تعيين كلمة المرور الجديدة، يُسمح بتغييرها لاحقاً مرة واحدة كل أسبوعين (14 يوماً).</span>
     </div>
     <div class="grid grid-2">
       <div class="form-group">
         <label>كلمة المرور الجديدة (4 إلى 6 خانات)</label>
-        <input type="password" id="newPass1" maxlength="6" placeholder="مثال: 4829" />
+        <div class="pass-wrap">
+          <input type="password" id="newPass1" maxlength="6" placeholder="مثال: 4829" autocapitalize="none" autocorrect="off" />
+          <button type="button" class="pass-eye" onclick="togglePassVisibility('newPass1', this)">إظهار</button>
+        </div>
       </div>
       <div class="form-group">
         <label>تأكيد كلمة المرور الجديدة</label>
-        <input type="password" id="newPass2" maxlength="6" placeholder="أعد كتابة كلمة المرور" />
+        <div class="pass-wrap">
+          <input type="password" id="newPass2" maxlength="6" placeholder="أعد كتابة كلمة المرور" autocapitalize="none" autocorrect="off" />
+          <button type="button" class="pass-eye" onclick="togglePassVisibility('newPass2', this)">إظهار</button>
+        </div>
       </div>
     </div>
     <div class="mt-3">
-      <button class="btn btn-primary btn-block" onclick="saveForcedPassword()">حفظ كلمة المرور والمتابعة</button>
+      <button class="btn btn-primary btn-block" id="btnSaveForcedPass" onclick="saveForcedPassword()">حفظ كلمة المرور والمتابعة</button>
     </div>
   </div>
 
@@ -386,8 +427,9 @@
     <div class="card">
       <div class="card-title">
         <span>تحديث بيانات الأسرة والأفراد</span>
-        <button class="btn btn-sm btn-outline" onclick="openChangeMyPassModal()">تغيير كلمة المرور</button>
+        <button class="btn btn-sm btn-outline" id="btnOpenChangePass" onclick="openChangeMyPassModal()">🔑 تغيير كلمة المرور</button>
       </div>
+      <div id="resPassCooldownNote" class="text-muted mb-2"></div>
       <div id="resFormContainer"></div>
 
       <div class="card" style="background:#f8fafc; margin-top:12px;">
@@ -410,13 +452,29 @@
 
   <!-- ================= ADMIN DASHBOARD VIEW ================= -->
   <div id="viewAdmin" class="hidden">
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchAdminTab('stats', this)">الإحصائيات</button>
-      <button class="tab-btn" onclick="switchAdminTab('requests', this)">الطلبات <span id="reqCountBadge" class="badge badge-red">0</span></button>
-      <button class="tab-btn" onclick="switchAdminTab('families', this)">إدارة الأسر</button>
-      <button class="tab-btn" onclick="switchAdminTab('export', this)">الفلترة واستخراج الكشوفات</button>
-      <button class="tab-btn" onclick="switchAdminTab('aid', this)">سجل التوزيعات</button>
-      <button class="tab-btn" onclick="switchAdminTab('settings', this)">استيراد الإكسل والإعدادات</button>
+    <div class="admin-quick-bar">
+      <strong style="color:var(--primary-dark);font-size:14px;">⚙️ لوحة إدارة مخيم شمس 2</strong>
+      <div class="flex-row">
+        <button class="btn btn-sm btn-warn" onclick="openAdminChangePassModal()">🔑 تغيير كلمة مرور المدير</button>
+        <button class="btn btn-sm btn-primary" onclick="jumpToAdminTab('settings')">📥 استيراد الإكسل</button>
+        <button class="btn btn-sm btn-secondary" onclick="refreshAllAdminData()">🔄 تحديث</button>
+      </div>
+    </div>
+
+    <div id="emptyDbBanner" class="alert alert-warn hidden">
+      <strong>قاعدة البيانات في Firebase فارغة حالياً!</strong> ارفع ملف <strong>مخيم شمس 2 كامل.xlsx</strong> مرة واحدة ليتم حفظ جميع الـ 78 أسرة تلقائياً في السحابة.
+      <div class="mt-2">
+        <button class="btn btn-sm btn-primary" onclick="jumpToAdminTab('settings')">اضغط هنا لرفع ملف الإكسل الآن 📥</button>
+      </div>
+    </div>
+
+    <div class="tabs-admin" id="adminTabsBar">
+      <button class="tab-btn active" data-tab="stats" onclick="switchAdminTab('stats', this)">📊 الإحصائيات</button>
+      <button class="tab-btn" data-tab="requests" onclick="switchAdminTab('requests', this)">📩 الطلبات <span id="reqCountBadge" class="badge badge-red">0</span></button>
+      <button class="tab-btn" data-tab="families" onclick="switchAdminTab('families', this)">👨‍👩‍👧‍👦 الأسر</button>
+      <button class="tab-btn" data-tab="export" onclick="switchAdminTab('export', this)">🔍 الفلترة والكشوفات</button>
+      <button class="tab-btn" data-tab="aid" onclick="switchAdminTab('aid', this)">📦 التوزيعات</button>
+      <button class="tab-btn" data-tab="settings" onclick="switchAdminTab('settings', this)">📥 الإكسل والإعدادات</button>
     </div>
 
     <!-- Admin Tab: Stats -->
@@ -625,16 +683,16 @@
     <!-- Admin Tab: Import Excel & Settings -->
     <div id="admTab_settings" class="hidden">
       <div class="card">
-        <h3 class="card-title">استيراد ملف إكسل المخيم (مخيم شمس 2 كامل.xlsx) إلى السحابة</h3>
+        <h3 class="card-title">📥 استيراد ملف إكسل المخيم (مخيم شمس 2 كامل.xlsx) إلى السحابة</h3>
         <div class="alert alert-info">
-          يدعم النظام ملف <strong>مخيم شمس 2 كامل.xlsx</strong> تلقائياً (ورقة ترشيحات BLDA بصفَّي العناوين المدمجين) كما يدعم أي ملف إكسل قياسي. يتم حفظ جميع الأسر مباشرة في سحابة Firebase مع منع التكرار.
+          اختر ملف <strong>مخيم شمس 2 كامل.xlsx</strong> من جهازك واضغط زر الرفع. سيتم قراءة جميع الأسر (78 أسرة) وحفظها مباشرة في قاعدة بيانات Firebase بكلمة مرور افتراضية <strong>1234</strong>، وكل مستفيد يدخل لاحقاً يغيّر كلمة سرّه ويُكمل أو يُعدّل بيانات أسرته بنفسه.
         </div>
         <div class="form-group">
           <label>اختر ملف الإكسل (.xlsx أو .xls)</label>
           <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" />
         </div>
         <div class="flex-row mt-2">
-          <button class="btn btn-primary" id="btnImportExcel" onclick="importCampExcel()">رفع وحفظ البيانات في Firebase</button>
+          <button class="btn btn-primary" id="btnImportExcel" onclick="importCampExcel()">رفع وحفظ الأسر في Firebase</button>
           <button class="btn btn-outline" onclick="seedDemoFamilies()">إضافة 4 أسر تجريبية للاختبار</button>
         </div>
         <div id="importProgressWrap" class="hidden mt-2">
@@ -645,21 +703,24 @@
 
       <div class="grid grid-2">
         <div class="card">
-          <h3 class="card-title">النسخ الاحتياطي الشامل</h3>
+          <h3 class="card-title">🔑 تغيير كلمة مرور المدير</h3>
+          <div class="form-group">
+            <label>كلمة المرور الجديدة للإدارة (4 خانات فأكثر)</label>
+            <div class="pass-wrap">
+              <input type="password" id="newAdminPass" placeholder="اكتب كلمة مرور قوية" autocapitalize="none" autocorrect="off" />
+              <button type="button" class="pass-eye" onclick="togglePassVisibility('newAdminPass', this)">إظهار</button>
+            </div>
+          </div>
+          <button class="btn btn-warn btn-block mt-2" onclick="changeAdminPassword()">حفظ كلمة مرور المدير الجديدة</button>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">💾 النسخ الاحتياطي الشامل</h3>
           <p class="text-muted">يُنصح بأخذ نسخة احتياطية أسبوعية على جهازك كإجراء أمان إضافي.</p>
           <div class="flex-row">
             <button class="btn btn-success" onclick="exportFullCampExcel()">تحميل كل الأسر (Excel)</button>
             <button class="btn btn-secondary" onclick="downloadJsonBackup()">نسخة احتياطية (JSON)</button>
           </div>
-        </div>
-
-        <div class="card">
-          <h3 class="card-title">تغيير كلمة مرور المدير</h3>
-          <div class="form-group">
-            <label>كلمة المرور الجديدة للإدارة</label>
-            <input type="password" id="newAdminPass" placeholder="اكتب كلمة مرور قوية" />
-          </div>
-          <button class="btn btn-warn mt-2" onclick="changeAdminPassword()">حفظ كلمة مرور المدير</button>
         </div>
       </div>
     </div>
@@ -682,7 +743,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import {
-    getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, where, orderBy
+    getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, where
   } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -698,7 +759,10 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  // ================= STATE =================
+  // ================= CONSTANTS & STATE =================
+  const PASS_COOLDOWN_DAYS = 14; // تغيير كلمة المرور كل أسبوعين مرة
+  const EDIT_COOLDOWN_DAYS = 7;  // طلب تعديل البيانات كل 7 أيام مرة
+
   const SOCIAL_OPTIONS = [
     "متزوج / متزوجة",
     "متعدد الزوجات",
@@ -711,24 +775,37 @@
   const HEALTH_OPTIONS = ["سليم", "ذوي إعاقة", "مرض مزمن", "حامل / مرضع", "يتيم"];
 
   let state = {
-    role: null, // 'resident' | 'admin'
+    role: null,
     currentFamily: null,
     adminFamilies: [],
     adminRequests: [],
     adminDistributions: [],
-    adminPassword: null,
+    adminPassword: "admin2026",
     proofImages: { res: "", reg: "" },
     lastExportRows: [],
     lastExportCols: []
   };
 
   // ================= HELPERS =================
+  function toEnglishDigits(str) {
+    return String(str ?? "")
+      .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+      .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+  }
+
+  window.togglePassVisibility = function(inputId, btn) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    if (el.type === "password") { el.type = "text"; btn.textContent = "إخفاء"; }
+    else { el.type = "password"; btn.textContent = "إظهار"; }
+  };
+
   function toast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3400);
+    window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3800);
   }
 
   function showGlobalError(msg) {
@@ -739,11 +816,11 @@
   }
 
   function cleanId(v) {
-    return String(v ?? "").replace(/\.0$/, "").replace(/[^\d]/g, "").trim();
+    return toEnglishDigits(v).replace(/\.0$/, "").replace(/[^\d]/g, "").trim();
   }
 
   function cleanPhone(v) {
-    let s = String(v ?? "").replace(/\.0$/, "").replace(/[^\d]/g, "").trim();
+    let s = toEnglishDigits(v).replace(/\.0$/, "").replace(/[^\d]/g, "").trim();
     if (s.length === 9 && s.startsWith("5")) s = "0" + s;
     return s;
   }
@@ -800,6 +877,14 @@
     document.getElementById("modalBackdrop").classList.add("hidden");
   };
 
+  function getPasswordCooldownDaysLeft(fam) {
+    const last = Number(fam?.lastPasswordChangedAt || 0);
+    if (!last) return 0;
+    const daysPassed = (Date.now() - last) / (1000 * 60 * 60 * 24);
+    if (daysPassed >= PASS_COOLDOWN_DAYS) return 0;
+    return Math.ceil(PASS_COOLDOWN_DAYS - daysPassed);
+  }
+
   // ================= CONNECTION CHECK =================
   async function initApp() {
     const pill = document.getElementById("connStatus");
@@ -807,7 +892,7 @@
       const cfgRef = doc(db, "settings", "config");
       const snap = await getDoc(cfgRef);
       if (snap.exists() && snap.data().adminPassword) {
-        state.adminPassword = snap.data().adminPassword;
+        state.adminPassword = String(snap.data().adminPassword);
       } else {
         state.adminPassword = "admin2026";
         try { await setDoc(cfgRef, { adminPassword: "admin2026", campName: "مخيم شمس 2" }, { merge: true }); } catch (_) {}
@@ -823,7 +908,7 @@
     document.getElementById("aidDate").value = new Date().toISOString().slice(0, 10);
   }
 
-  // ================= FAMILY FORM BUILDER (SHARED: REG / RESIDENT / ADMIN) =================
+  // ================= FAMILY FORM BUILDER =================
   function createEmptyFamily() {
     return {
       headId: "",
@@ -1151,7 +1236,6 @@
     };
   }
 
-  // Compress proof image so it safely fits in Firestore doc (< 220KB)
   window.handleProofUpload = function(event, key) {
     const file = event.target.files[0];
     if (!file) { state.proofImages[key] = ""; return; }
@@ -1200,10 +1284,10 @@
     document.getElementById("adminPassInput").value = "";
   };
 
-  // ================= RESIDENT LOGIN & FORCE PASSWORD =================
+  // ================= RESIDENT LOGIN & MANDATORY PASSWORD CHANGE =================
   window.residentLogin = async function() {
     const id = cleanId(document.getElementById("loginId").value);
-    const pass = document.getElementById("loginPass").value.trim();
+    const pass = toEnglishDigits(document.getElementById("loginPass").value).trim();
     if (!id || id.length < 5) return toast("الرجاء إدخال رقم هوية صحيح");
     if (!pass) return toast("الرجاء إدخال كلمة المرور");
 
@@ -1215,8 +1299,8 @@
         toast("رقم الهوية غير مسجل في المخيم. يمكنك تقديم طلب تسجيل أسرة جديدة.");
         return;
       }
-      const fam = snap.data();
-      const storedPass = String(fam.password || "1234");
+      const fam = { ...snap.data(), headId: snap.id };
+      const storedPass = toEnglishDigits(fam.password || "1234").trim();
       if (pass !== storedPass) {
         toast("كلمة المرور غير صحيحة");
         return;
@@ -1243,46 +1327,104 @@
   };
 
   window.saveForcedPassword = async function() {
-    const p1 = document.getElementById("newPass1").value.trim();
-    const p2 = document.getElementById("newPass2").value.trim();
+    const p1 = toEnglishDigits(document.getElementById("newPass1").value).trim();
+    const p2 = toEnglishDigits(document.getElementById("newPass2").value).trim();
     if (p1.length < 4 || p1.length > 6) return toast("يجب أن تكون كلمة المرور بين 4 و 6 خانات");
     if (p1 === "1234") return toast("لا يمكن استخدام كلمة المرور الافتراضية 1234، اختر كلمة أخرى");
     if (p1 !== p2) return toast("كلمتا المرور غير متطابقتين");
 
+    const btn = document.getElementById("btnSaveForcedPass");
+    btn.disabled = true; btn.textContent = "جاري الحفظ...";
     try {
+      const now = Date.now();
       await updateDoc(doc(db, "families", state.currentFamily.headId), {
         password: p1,
-        mustChangePassword: false
+        mustChangePassword: false,
+        lastPasswordChangedAt: now
       });
       state.currentFamily.password = p1;
       state.currentFamily.mustChangePassword = false;
+      state.currentFamily.lastPasswordChangedAt = now;
       document.getElementById("viewForcePass").classList.add("hidden");
       toast("تم حفظ كلمة المرور الجديدة بنجاح");
       await openResidentPortal();
     } catch (err) {
       toast("خطأ أثناء الحفظ: " + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "حفظ كلمة المرور والمتابعة";
     }
   };
 
   window.openChangeMyPassModal = function() {
-    openModal("تغيير كلمة المرور", `
-      <div class="form-group"><label>كلمة المرور الجديدة (4 إلى 6 خانات)</label><input type="password" id="mPass1" maxlength="6" /></div>
-      <div class="form-group mt-2"><label>تأكيد كلمة المرور</label><input type="password" id="mPass2" maxlength="6" /></div>
+    const daysLeft = getPasswordCooldownDaysLeft(state.currentFamily);
+    if (daysLeft > 0) {
+      openModal("تغيير كلمة المرور غير متاح حالياً", `
+        <div class="alert alert-warn">
+          يُسمح بتغيير كلمة المرور <strong>مرة واحدة كل أسبوعين (14 يوماً)</strong> فقط.<br><br>
+          المتبقي لتتمكن من تغيير كلمة المرور مجدداً: <strong>${daysLeft} يوم</strong>.
+        </div>
+        <p class="text-muted">في حال نسيان كلمة المرور أو وجود طارئ، يمكنك التواصل مع مدير المخيم لتصفيرها وإعادتها إلى 1234.</p>
+      `);
+      return;
+    }
+
+    openModal("تغيير كلمة المرور (متاح مرة كل أسبوعين)", `
+      <div class="alert alert-info">اختر كلمة مرور جديدة من <strong>4 إلى 6 خانات</strong> (مختلفة عن 1234). بعد الحفظ لن تتمكن من تغييرها مجدداً قبل مرور 14 يوماً.</div>
+      <div class="form-group">
+        <label>كلمة المرور الجديدة (4 إلى 6 خانات)</label>
+        <div class="pass-wrap">
+          <input type="password" id="mPass1" maxlength="6" autocapitalize="none" autocorrect="off" />
+          <button type="button" class="pass-eye" onclick="togglePassVisibility('mPass1', this)">إظهار</button>
+        </div>
+      </div>
+      <div class="form-group mt-2">
+        <label>تأكيد كلمة المرور</label>
+        <div class="pass-wrap">
+          <input type="password" id="mPass2" maxlength="6" autocapitalize="none" autocorrect="off" />
+          <button type="button" class="pass-eye" onclick="togglePassVisibility('mPass2', this)">إظهار</button>
+        </div>
+      </div>
       <button class="btn btn-primary btn-block mt-3" onclick="confirmChangeMyPass()">تحديث كلمة المرور</button>
     `);
   };
 
   window.confirmChangeMyPass = async function() {
-    const p1 = document.getElementById("mPass1").value.trim();
-    const p2 = document.getElementById("mPass2").value.trim();
+    const daysLeft = getPasswordCooldownDaysLeft(state.currentFamily);
+    if (daysLeft > 0) {
+      closeModal();
+      return toast(`يُسمح بتغيير كلمة المرور كل أسبوعين فقط (المتبقي ${daysLeft} يوم)`);
+    }
+    const p1 = toEnglishDigits(document.getElementById("mPass1").value).trim();
+    const p2 = toEnglishDigits(document.getElementById("mPass2").value).trim();
     if (p1.length < 4 || p1.length > 6) return toast("كلمة المرور يجب أن تكون من 4 إلى 6 خانات");
     if (p1 === "1234") return toast("اختر كلمة مرور مختلفة عن 1234");
     if (p1 !== p2) return toast("كلمتا المرور غير متطابقتين");
-    await updateDoc(doc(db, "families", state.currentFamily.headId), { password: p1, mustChangePassword: false });
+
+    const now = Date.now();
+    await updateDoc(doc(db, "families", state.currentFamily.headId), {
+      password: p1,
+      mustChangePassword: false,
+      lastPasswordChangedAt: now
+    });
     state.currentFamily.password = p1;
+    state.currentFamily.lastPasswordChangedAt = now;
     closeModal();
-    toast("تم تغيير كلمة المرور بنجاح");
+    updateResidentPassCooldownUI();
+    toast("تم تغيير كلمة المرور بنجاح (التغيير القادم متاح بعد 14 يوماً)");
   };
+
+  function updateResidentPassCooldownUI() {
+    const daysLeft = getPasswordCooldownDaysLeft(state.currentFamily);
+    const noteEl = document.getElementById("resPassCooldownNote");
+    const btnEl = document.getElementById("btnOpenChangePass");
+    if (daysLeft > 0) {
+      noteEl.textContent = `🔒 تم تغيير كلمة المرور مؤخراً — التغيير القادم متاح بعد ${daysLeft} يوم (مرة كل أسبوعين).`;
+      btnEl.textContent = `🔑 تغيير كلمة المرور (بعد ${daysLeft} يوم)`;
+    } else {
+      noteEl.textContent = `🔓 يمكنك تغيير كلمة المرور الآن (يُسمح بالتغيير مرة واحدة كل أسبوعين).`;
+      btnEl.textContent = "🔑 تغيير كلمة المرور";
+    }
+  }
 
   // ================= RESIDENT PORTAL =================
   async function openResidentPortal() {
@@ -1294,19 +1436,20 @@
     document.getElementById("resStatHousing").textContent = housingLabel(fam);
     document.getElementById("resStatStatus").textContent = fam.socialStatus || "-";
     document.getElementById("resStatPhone").textContent = fam.phone || "-";
+    updateResidentPassCooldownUI();
 
     renderFamilyForm("resFormContainer", fam, "res");
     state.proofImages.res = "";
     document.getElementById("resProofPreview").innerHTML = "";
     document.getElementById("resEditNote").value = "";
 
-    // Load latest requests for this family
     const reqBanner = document.getElementById("resRequestBanner");
     const coolBanner = document.getElementById("resCooldownBanner");
     const submitBtn = document.getElementById("btnSendEditReq");
     reqBanner.innerHTML = "";
     coolBanner.innerHTML = "";
     submitBtn.disabled = false;
+    submitBtn.textContent = "إرسال طلب التعديل لمدير المخيم";
 
     try {
       const q = query(collection(db, "requests"), where("headId", "==", fam.headId));
@@ -1325,11 +1468,10 @@
           reqBanner.innerHTML = `<div class="alert alert-danger"><strong>حالة آخر طلب:</strong> مرفوض. <strong>السبب:</strong> ${escapeHtml(latest.rejectionReason || "يرجى مراجعة الإدارة")}.</div>`;
         }
 
-        // Check 7-day cooldown (only applies if latest was not rejected, or based on lastRequestAt)
         if (latest.status !== "rejected") {
           const daysPassed = (Date.now() - (latest.createdAt || 0)) / (1000 * 60 * 60 * 24);
-          if (daysPassed < 7) {
-            const leftDays = Math.ceil(7 - daysPassed);
+          if (daysPassed < EDIT_COOLDOWN_DAYS) {
+            const leftDays = Math.ceil(EDIT_COOLDOWN_DAYS - daysPassed);
             coolBanner.innerHTML = `<div class="alert alert-info">سياسة المخيم تسمح بإرسال طلب تعديل واحد كل 7 أيام. المتبقي لإرسال طلب جديد: <strong>${leftDays} يوم</strong>.</div>`;
             submitBtn.disabled = true;
             if (latest.status !== "pending") submitBtn.textContent = `يمكنك التعديل مجدداً بعد ${leftDays} يوم`;
@@ -1403,12 +1545,25 @@
 
   // ================= ADMIN LOGIN & DATA LOADING =================
   window.adminLogin = async function() {
-    const entered = document.getElementById("adminPassInput").value.trim();
-    if (!entered) return toast("أدخل كلمة مرور المدير");
+    const raw = toEnglishDigits(document.getElementById("adminPassInput").value).trim();
+    if (!raw) return toast("أدخل كلمة مرور المدير");
+
+    const btn = document.getElementById("btnAdminLogin");
+    btn.disabled = true; btn.textContent = "جاري الدخول...";
     try {
       const snap = await getDoc(doc(db, "settings", "config"));
-      const actualPass = (snap.exists() && snap.data().adminPassword) ? snap.data().adminPassword : (state.adminPassword || "admin2026");
-      if (entered !== actualPass) return toast("كلمة مرور المدير غير صحيحة");
+      const actualPass = (snap.exists() && snap.data().adminPassword)
+        ? toEnglishDigits(snap.data().adminPassword).trim()
+        : toEnglishDigits(state.adminPassword || "admin2026").trim();
+
+      // Match exact password, OR case-insensitive if still using default admin2026 (fixes iOS auto-cap Admin2026)
+      const isMatch = (raw === actualPass) || (actualPass === "admin2026" && raw.toLowerCase() === "admin2026");
+      if (!isMatch) {
+        toast("كلمة مرور المدير غير صحيحة — اضغط (إظهار) للتأكد من الأحرف");
+        return;
+      }
+
+      state.adminPassword = actualPass;
       state.role = "admin";
       document.getElementById("viewAuth").classList.add("hidden");
       document.getElementById("viewAdmin").classList.remove("hidden");
@@ -1416,8 +1571,43 @@
       await refreshAllAdminData();
       updateExportUI();
     } catch (err) {
-      toast("خطأ في التحقق: " + err.message);
+      console.error(err);
+      toast("خطأ في الاتصال بـ Firebase: " + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "دخول لوحة التحكم";
     }
+  };
+
+  window.openAdminChangePassModal = function() {
+    openModal("🔑 تغيير كلمة مرور المدير", `
+      <div class="alert alert-info">ستُحفظ كلمة المرور الجديدة فوراً في سحابة Firebase وستُستخدم عند كل دخول قادم للوحة المدير.</div>
+      <div class="form-group">
+        <label>كلمة مرور المدير الجديدة (4 خانات فأكثر)</label>
+        <div class="pass-wrap">
+          <input type="password" id="modalAdminPass1" placeholder="اكتب كلمة المرور الجديدة" autocapitalize="none" autocorrect="off" />
+          <button type="button" class="pass-eye" onclick="togglePassVisibility('modalAdminPass1', this)">إظهار</button>
+        </div>
+      </div>
+      <div class="form-group mt-2">
+        <label>تأكيد كلمة مرور المدير</label>
+        <div class="pass-wrap">
+          <input type="password" id="modalAdminPass2" placeholder="أعد كتابة كلمة المرور" autocapitalize="none" autocorrect="off" />
+          <button type="button" class="pass-eye" onclick="togglePassVisibility('modalAdminPass2', this)">إظهار</button>
+        </div>
+      </div>
+      <button class="btn btn-warn btn-block mt-3" onclick="saveModalAdminPassword()">حفظ كلمة مرور المدير</button>
+    `);
+  };
+
+  window.saveModalAdminPassword = async function() {
+    const p1 = toEnglishDigits(document.getElementById("modalAdminPass1").value).trim();
+    const p2 = toEnglishDigits(document.getElementById("modalAdminPass2").value).trim();
+    if (p1.length < 4) return toast("اختر كلمة مرور من 4 خانات على الأقل");
+    if (p1 !== p2) return toast("كلمتا المرور غير متطابقتين");
+    await setDoc(doc(db, "settings", "config"), { adminPassword: p1 }, { merge: true });
+    state.adminPassword = p1;
+    closeModal();
+    toast("تم تغيير كلمة مرور المدير بنجاح!");
   };
 
   window.refreshAllAdminData = async function() {
@@ -1433,6 +1623,7 @@
 
     const pendingCount = state.adminRequests.filter(r => r.status === "pending").length;
     document.getElementById("reqCountBadge").textContent = pendingCount;
+    document.getElementById("emptyDbBanner").classList.toggle("hidden", state.adminFamilies.length > 0);
 
     renderAdminStats();
     renderAdminRequests();
@@ -1445,8 +1636,17 @@
     ["stats", "requests", "families", "export", "aid", "settings"].forEach(t => {
       document.getElementById("admTab_" + t).classList.toggle("hidden", t !== tabName);
     });
-    btnEl.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    btnEl.classList.add("active");
+    document.querySelectorAll("#adminTabsBar .tab-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    else {
+      const targetBtn = document.querySelector(`#adminTabsBar [data-tab="${tabName}"]`);
+      if (targetBtn) targetBtn.classList.add("active");
+    }
+  };
+
+  window.jumpToAdminTab = function(tabName) {
+    switchAdminTab(tabName, null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   // ================= ADMIN STATS =================
@@ -1470,7 +1670,6 @@
       if (f.hasChronic) chronic++;
       if (f.hasPregnantNursing) pregnant++;
 
-      // Use detailed member DOBs if available, else fallback to imported ageBrackets
       const membersWithDob = (f.members || []).filter(m => m.dob);
       if (membersWithDob.length > 0 && membersWithDob.length >= (f.totalCount || 1)) {
         membersWithDob.forEach(m => {
@@ -1607,7 +1806,7 @@
       const nd = req.newData;
       const famRef = doc(db, "families", nd.headId);
       const oldSnap = await getDoc(famRef);
-      const base = oldSnap.exists() ? oldSnap.data() : { password: "1234", mustChangePassword: true, createdAt: Date.now() };
+      const base = oldSnap.exists() ? oldSnap.data() : { password: "1234", mustChangePassword: true, lastPasswordChangedAt: 0, createdAt: Date.now() };
       await setDoc(famRef, { ...base, ...nd, updatedAt: Date.now() });
       await updateDoc(doc(db, "requests", reqId), { status: "approved", reviewedAt: Date.now() });
       toast("تم اعتماد الطلب وتحديث قاعدة البيانات بنجاح");
@@ -1635,7 +1834,7 @@
 
   // ================= ADMIN FAMILIES TABLE =================
   window.renderAdminFamiliesTable = function() {
-    const q = document.getElementById("famSearchInput").value.trim().toLowerCase();
+    const q = toEnglishDigits(document.getElementById("famSearchInput").value).trim().toLowerCase();
     const f = document.getElementById("famQuickFilter").value;
 
     const filtered = state.adminFamilies.filter(fam => {
@@ -1699,7 +1898,7 @@
     try {
       const famRef = doc(db, "families", data.headId);
       const oldSnap = await getDoc(famRef);
-      const base = oldSnap.exists() ? oldSnap.data() : { password: "1234", mustChangePassword: true, createdAt: Date.now() };
+      const base = oldSnap.exists() ? oldSnap.data() : { password: "1234", mustChangePassword: true, lastPasswordChangedAt: 0, createdAt: Date.now() };
       await setDoc(famRef, { ...base, ...data, updatedAt: Date.now() });
       if (originalHeadId && originalHeadId !== data.headId) {
         await deleteDoc(doc(db, "families", originalHeadId));
@@ -1714,8 +1913,12 @@
 
   window.resetFamilyPassword = async function(headId) {
     if (!confirm("هل تريد إعادة كلمة مرور هذه الأسرة إلى 1234 وإجبارها على التغيير عند الدخول القادم؟")) return;
-    await updateDoc(doc(db, "families", headId), { password: "1234", mustChangePassword: true });
-    toast("تمت إعادة كلمة المرور إلى 1234");
+    await updateDoc(doc(db, "families", headId), {
+      password: "1234",
+      mustChangePassword: true,
+      lastPasswordChangedAt: 0
+    });
+    toast("تمت إعادة كلمة المرور إلى 1234 وإتاحة التغيير الفوري");
   };
 
   window.deleteFamily = async function(headId) {
@@ -1939,7 +2142,7 @@
   };
 
   window.filterAidModalRows = function() {
-    const q = document.getElementById("aidSearch").value.trim().toLowerCase();
+    const q = toEnglishDigits(document.getElementById("aidSearch").value).trim().toLowerCase();
     document.querySelectorAll("#aidModalList [data-aid-item]").forEach(el => {
       el.classList.toggle("hidden", !el.dataset.aidItem.toLowerCase().includes(q));
     });
@@ -1977,7 +2180,6 @@
       const ws = wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
 
-      // Detect if row 1 is sub-header ("ذكر"/"أنثى") as in BLDA sheet
       let startIdx = 1;
       if (rows[1] && rows[1].some(c => String(c).trim() === "ذكر" || String(c).trim() === "أنثى")) {
         startIdx = 2;
@@ -2045,6 +2247,7 @@
           importedBrackets,
           password: "1234",
           mustChangePassword: true,
+          lastPasswordChangedAt: 0,
           updatedAt: Date.now()
         });
       }
@@ -2059,9 +2262,9 @@
         const ref = doc(db, "families", fam.headId);
         const ex = await getDoc(ref);
         if (ex.exists()) {
-          // Keep existing password if already set
           fam.password = ex.data().password || "1234";
           fam.mustChangePassword = ex.data().mustChangePassword !== false;
+          fam.lastPasswordChangedAt = ex.data().lastPasswordChangedAt || 0;
         }
         await setDoc(ref, fam, { merge: true });
         done++;
@@ -2072,6 +2275,7 @@
 
       toast(`تم استيراد ${done} أسرة بنجاح إلى سحابة Firebase!`);
       await refreshAllAdminData();
+      jumpToAdminTab("families");
     } catch (err) {
       console.error(err);
       toast("خطأ أثناء قراءة أو رفع الملف: " + err.message);
@@ -2088,7 +2292,7 @@
         socialStatus: "متزوج / متزوجة", phone: "0599111222", altPhone: "0597000111",
         housingType: "خيمة", houseOwnership: "", tentNumber: "خيمة 14", governorate: "شمال غزة", originalAddress: "مخيم جباليا",
         femaleHeaded: false, hasDisability: false, hasChronic: false, hasPregnantNursing: true, hasOrphans: false,
-        totalCount: 7, password: "1234", mustChangePassword: true,
+        totalCount: 7, password: "1234", mustChangePassword: true, lastPasswordChangedAt: 0,
         members: [
           { name: "أحمد محمود سليم أبو عيطة", id: "900000001", relation: "رب الأسرة", gender: "ذكر", dob: "1986-04-12", health: "سليم" },
           { name: "فاطمة علي حسن أبو عيطة", id: "900000011", relation: "زوجة", gender: "أنثى", dob: "1990-07-20", health: "حامل / مرضع" },
@@ -2104,7 +2308,7 @@
         socialStatus: "أرمل / أرملة", phone: "0599222333", altPhone: "",
         housingType: "خيمة", houseOwnership: "", tentNumber: "خيمة 22", governorate: "غزة", originalAddress: "الشجاعية",
         femaleHeaded: true, hasDisability: false, hasChronic: false, hasPregnantNursing: false, hasOrphans: true,
-        totalCount: 3, password: "1234", mustChangePassword: true,
+        totalCount: 3, password: "1234", mustChangePassword: true, lastPasswordChangedAt: 0,
         members: [
           { name: "مريم خالد عبد الله النجار", id: "900000002", relation: "رب الأسرة", gender: "أنثى", dob: "1988-02-14", health: "سليم" },
           { name: "يوسف محمد النجار", id: "400000010", relation: "ابن", gender: "ذكر", dob: "2017-05-12", health: "يتيم" },
@@ -2116,7 +2320,7 @@
         socialStatus: "مهجورة", phone: "0599333444", altPhone: "",
         housingType: "بيت", houseOwnership: "مستأجر", tentNumber: "", governorate: "شمال غزة", originalAddress: "بيت لاهيا",
         femaleHeaded: true, hasDisability: false, hasChronic: true, hasPregnantNursing: false, hasOrphans: false,
-        totalCount: 2, password: "1234", mustChangePassword: true,
+        totalCount: 2, password: "1234", mustChangePassword: true, lastPasswordChangedAt: 0,
         members: [
           { name: "هدى سعيد محمد المصري", id: "900000003", relation: "رب الأسرة", gender: "أنثى", dob: "1991-11-05", health: "مرض مزمن" },
           { name: "كريم طارق المصري", id: "400000020", relation: "ابن", gender: "ذكر", dob: "2019-06-18", health: "سليم" }
@@ -2127,7 +2331,7 @@
         socialStatus: "لم يسبق لها الزواج", phone: "0599444555", altPhone: "",
         housingType: "بيت", houseOwnership: "ملك", tentNumber: "", governorate: "الوسطى", originalAddress: "الزوايدة",
         femaleHeaded: true, hasDisability: true, hasChronic: false, hasPregnantNursing: false, hasOrphans: false,
-        totalCount: 1, password: "1234", mustChangePassword: true,
+        totalCount: 1, password: "1234", mustChangePassword: true, lastPasswordChangedAt: 0,
         members: [
           { name: "سلوى إبراهيم حسن عودة", id: "900000004", relation: "رب الأسرة", gender: "أنثى", dob: "1984-09-30", health: "ذوي إعاقة" }
         ]
@@ -2181,12 +2385,12 @@
   };
 
   window.changeAdminPassword = async function() {
-    const p = document.getElementById("newAdminPass").value.trim();
+    const p = toEnglishDigits(document.getElementById("newAdminPass").value).trim();
     if (p.length < 4) return toast("اختر كلمة مرور من 4 خانات على الأقل");
     await setDoc(doc(db, "settings", "config"), { adminPassword: p }, { merge: true });
     state.adminPassword = p;
     document.getElementById("newAdminPass").value = "";
-    toast("تم تغيير كلمة مرور المدير بنجاح");
+    toast("تم تغيير كلمة مرور المدير بنجاح!");
   };
 
   initApp();
