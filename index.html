@@ -1113,11 +1113,26 @@
     };
   }
 
+  const stashedMembers = {};
+
   function renderFamilyForm(containerId, fam, prefix) {
+    stashedMembers[prefix] = [];
     const members = Array.isArray(fam.members) && fam.members.length
       ? JSON.parse(JSON.stringify(fam.members))
       : [{ name: fam.headName || "", id: fam.headId || "", relation: "رب الأسرة", gender: fam.headGender || "ذكر", dob: fam.headDob || "", health: "سليم" }];
-    const totalCount = Math.max(Number(fam.totalCount || members.length || 1), 1);
+    const totalCount = Math.max(Number(fam.totalCount || 1), members.length, 1);
+    // Automatically expand cards to match the existing totalCount immediately
+    while (members.length < totalCount) {
+      const idx = members.length;
+      members.push({
+        name: "",
+        id: "",
+        relation: idx === 1 ? "زوجة" : "ابن",
+        gender: idx === 1 ? "أنثى" : "ذكر",
+        dob: "",
+        health: "سليم"
+      });
+    }
 
     const html = `
       <div class="grid grid-3">
@@ -1210,16 +1225,19 @@
         <span>تفصيل جميع أفراد الأسرة (بمن فيهم رب الأسرة والزوجة والأطفال)</span>
       </div>
       <div class="alert alert-info" style="margin-bottom:8px;">
-        <strong>شرط إلزامي:</strong> يجب أن يطابق عدد البطاقات بالأسفل إجمالي عدد أفراد الأسرة بالكامل، وأن تُعبّأ <strong>جميع بيانات كل فرد 100%</strong> (الاسم رباعي، رقم الهوية 9 أرقام، صلة القرابة، الجنس، وتاريخ الميلاد) ولن يُقبل إرسال الطلب إذا وُجد أي نقص.
+        <strong>شرط إلزامي:</strong> تظهر بالأسفل خانات بعدد أفراد الأسرة المسجل تلقائياً. إذا كان العدد المسجل غير صحيح، قم بتعديله من الخانة أدناه وستتغير الخانات تلقائياً (زيادة أو نقصاناً)، ويجب تعبئة <strong>جميع بيانات كل فرد كاملة 100%</strong> وإلا لن يُعتمد الطلب.
       </div>
-      <div class="flex-row mb-2" style="background:#f0fdfa;padding:10px;border-radius:10px;border:1px solid #99f6e4;">
-        <div style="display:flex;align-items:center;gap:8px;">
+      <div class="flex-row mb-2" style="background:#f0fdfa;padding:10px;border-radius:10px;border:1px solid #99f6e4;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <label style="margin:0;">إجمالي عدد أفراد الأسرة *:</label>
-          <input type="number" id="${prefix}_totalCount" value="${totalCount}" min="1" max="30" style="width:85px;" onchange="onTotalCountChanged('${prefix}')" oninput="checkCountMatch('${prefix}')" />
+          <button type="button" class="btn btn-sm btn-secondary" onclick="stepTotalCount('${prefix}', -1)" style="width:34px;height:36px;font-size:17px;padding:0;">−</button>
+          <input type="tel" inputmode="numeric" id="${prefix}_totalCount" value="${totalCount}" style="width:68px;text-align:center;font-weight:800;" oninput="onTotalCountChanged('${prefix}', false)" onchange="onTotalCountChanged('${prefix}', true)" />
+          <button type="button" class="btn btn-sm btn-primary" onclick="stepTotalCount('${prefix}', 1)" style="width:34px;height:36px;font-size:17px;padding:0;">+</button>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" onclick="adjustMemberRows('${prefix}')">توليد صفوف حسب العدد</button>
-        <button type="button" class="btn btn-sm btn-outline" onclick="addSingleMemberRow('${prefix}')">+ إضافة فرد / مولود</button>
-        <span id="${prefix}_countWarn" class="badge badge-green"></span>
+        <div class="flex-row">
+          <button type="button" class="btn btn-sm btn-outline" onclick="addSingleMemberRow('${prefix}')">+ إضافة فرد / مولود</button>
+          <span id="${prefix}_countWarn" class="badge badge-green"></span>
+        </div>
       </div>
 
       <div id="${prefix}_membersList"></div>
@@ -1306,36 +1324,63 @@
     card.querySelector('[data-age-badge]').textContent = calcAgeObj(inputEl.value).text;
   };
 
+  function readMemberRowData(rowEl) {
+    return {
+      name: rowEl.querySelector('[data-f="name"]').value.trim(),
+      id: cleanId(rowEl.querySelector('[data-f="id"]').value),
+      relation: rowEl.querySelector('[data-f="relation"]').value,
+      gender: rowEl.querySelector('[data-f="gender"]').value,
+      dob: rowEl.querySelector('[data-f="dob"]').value,
+      health: rowEl.querySelector('[data-f="health"]').value
+    };
+  }
+
+  window.stepTotalCount = function(prefix, delta) {
+    const input = document.getElementById(`${prefix}_totalCount`);
+    const cur = parseInt(toEnglishDigits(input.value), 10) || 1;
+    const next = Math.max(1, Math.min(30, cur + delta));
+    input.value = next;
+    adjustMemberRows(prefix, next);
+  };
+
   window.addSingleMemberRow = function(prefix) {
     const list = document.getElementById(`${prefix}_membersList`);
-    const idx = list.querySelectorAll('[data-member-row]').length;
-    const defaultRel = idx === 1 ? "زوجة" : "ابن";
-    const defaultGen = idx === 1 ? "أنثى" : "ذكر";
-    list.appendChild(createMemberRowEl(prefix, { name: "", id: "", relation: defaultRel, gender: defaultGen, dob: "", health: "سليم" }, idx));
-    const countInput = document.getElementById(`${prefix}_totalCount`);
-    if (Number(countInput.value) < idx + 1) countInput.value = idx + 1;
-    checkCountMatch(prefix);
+    const currentCount = list.querySelectorAll('[data-member-row]').length;
+    const next = Math.min(30, currentCount + 1);
+    document.getElementById(`${prefix}_totalCount`).value = next;
+    adjustMemberRows(prefix, next);
   };
 
   window.removeMemberRow = function(btn, prefix) {
     btn.closest('[data-member-row]').remove();
     renumberRows(prefix);
+    const actual = document.querySelectorAll(`#${prefix}_membersList [data-member-row]`).length;
+    document.getElementById(`${prefix}_totalCount`).value = Math.max(1, actual);
     checkCountMatch(prefix);
   };
 
-  window.adjustMemberRows = function(prefix) {
-    const target = Math.max(1, Math.min(30, Number(document.getElementById(`${prefix}_totalCount`).value || 1)));
+  window.adjustMemberRows = function(prefix, explicitTarget) {
+    const input = document.getElementById(`${prefix}_totalCount`);
+    const parsed = explicitTarget !== undefined ? explicitTarget : parseInt(toEnglishDigits(input.value), 10);
+    const target = Math.max(1, Math.min(30, isNaN(parsed) ? 1 : parsed));
+    if (!stashedMembers[prefix]) stashedMembers[prefix] = [];
+
     const list = document.getElementById(`${prefix}_membersList`);
     let rows = list.querySelectorAll('[data-member-row]');
+
     while (rows.length < target) {
       const idx = rows.length;
+      const restored = stashedMembers[prefix].pop();
       const defaultRel = idx === 1 ? "زوجة" : "ابن";
       const defaultGen = idx === 1 ? "أنثى" : "ذكر";
-      list.appendChild(createMemberRowEl(prefix, { name: "", id: "", relation: defaultRel, gender: defaultGen, dob: "", health: "سليم" }, idx));
+      const memberData = restored || { name: "", id: "", relation: defaultRel, gender: defaultGen, dob: "", health: "سليم" };
+      list.appendChild(createMemberRowEl(prefix, memberData, idx));
       rows = list.querySelectorAll('[data-member-row]');
     }
     while (rows.length > target && rows.length > 1) {
-      rows[rows.length - 1].remove();
+      const lastRow = rows[rows.length - 1];
+      stashedMembers[prefix].push(readMemberRowData(lastRow));
+      lastRow.remove();
       rows = list.querySelectorAll('[data-member-row]');
     }
     renumberRows(prefix);
@@ -1351,7 +1396,7 @@
   }
 
   window.checkCountMatch = function(prefix) {
-    const expected = Number(document.getElementById(`${prefix}_totalCount`).value || 0);
+    const expected = parseInt(toEnglishDigits(document.getElementById(`${prefix}_totalCount`).value), 10) || 0;
     const actual = document.querySelectorAll(`#${prefix}_membersList [data-member-row]`).length;
     const badge = document.getElementById(`${prefix}_countWarn`);
     if (expected === actual) {
@@ -1391,7 +1436,7 @@
       });
     });
 
-    const enteredTotalCount = Number(document.getElementById(`${prefix}_totalCount`).value || 0);
+    const enteredTotalCount = parseInt(toEnglishDigits(document.getElementById(`${prefix}_totalCount`).value), 10) || 0;
     const totalCount = enteredTotalCount > 0 ? enteredTotalCount : members.length;
 
     const famObj = {
@@ -1419,14 +1464,30 @@
     return famObj;
   }
 
-  window.onTotalCountChanged = function(prefix) {
-    const val = Number(document.getElementById(`${prefix}_totalCount`).value || 0);
-    const currentRows = document.querySelectorAll(`#${prefix}_membersList [data-member-row]`).length;
-    if (val >= 1 && val <= 30 && val > currentRows) {
-      adjustMemberRows(prefix);
-    } else {
-      checkCountMatch(prefix);
+  window.onTotalCountChanged = function(prefix, isFinal) {
+    const input = document.getElementById(`${prefix}_totalCount`);
+    const cleaned = toEnglishDigits(input.value).replace(/[^\d]/g, "");
+    if (input.value !== cleaned) input.value = cleaned;
+
+    if (!cleaned) {
+      if (isFinal) {
+        const currentRows = document.querySelectorAll(`#${prefix}_membersList [data-member-row]`).length;
+        input.value = Math.max(1, currentRows);
+        checkCountMatch(prefix);
+      }
+      return;
     }
+
+    let val = parseInt(cleaned, 10);
+    if (isNaN(val) || val < 1) {
+      if (isFinal) { input.value = 1; adjustMemberRows(prefix, 1); }
+      return;
+    }
+    if (val > 30) {
+      val = 30;
+      input.value = 30;
+    }
+    adjustMemberRows(prefix, val);
   };
 
   function findInternalDuplicateId(members) {
