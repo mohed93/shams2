@@ -148,7 +148,6 @@
     .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
-    /* Wrapped responsive tabs so NOTHING is ever cut off on iPhone */
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -330,17 +329,18 @@
     <div id="panelLogin" class="card">
       <h2 class="card-title">تسجيل دخول رب الأسرة</h2>
       <div class="alert alert-info">
-        أدخل <strong>رقم الهوية</strong> وكلمة المرور. كلمة المرور الافتراضية عند أول دخول هي <strong>1234</strong>، وسيُجبرك النظام على تغييرها فوراً (من 4 إلى 6 خانات)، ويمكنك بعدها تغييرها مرة كل <strong>أسبوعين (14 يوماً)</strong>.
+        أدخل <strong>رقم هوية رب الأسرة</strong> وكلمة المرور (الافتراضية عند أول دخول: <strong>1234</strong>). يُسمح بحساب واحد فقط لكل أسرة، وبعد تعيين كلمة مرورك الجديدة يمكنك تغييرها مرة كل <strong>أسبوعين (14 يوماً)</strong>.
       </div>
+      <div id="loginErrorBox" class="alert alert-danger hidden"></div>
       <div class="grid grid-2">
         <div class="form-group">
           <label>رقم هوية رب الأسرة</label>
-          <input type="tel" id="loginId" placeholder="مثال: 804529733" inputmode="numeric" />
+          <input type="tel" id="loginId" placeholder="مثال: 804529733" inputmode="numeric" oninput="hideBox('loginErrorBox')" />
         </div>
         <div class="form-group">
           <label>كلمة المرور</label>
           <div class="pass-wrap">
-            <input type="password" id="loginPass" placeholder="الافتراضية: 1234" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            <input type="password" id="loginPass" placeholder="الافتراضية: 1234" autocapitalize="none" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter') residentLogin()" />
             <button type="button" class="pass-eye" onclick="togglePassVisibility('loginPass', this)">إظهار</button>
           </div>
         </div>
@@ -354,8 +354,9 @@
     <div id="panelRegister" class="card hidden">
       <h2 class="card-title">تسجيل أسرة جديدة في مخيم شمس 2</h2>
       <div class="alert alert-warn">
-        هذا النموذج للأسر غير المسجلة مسبقاً في قاعدة بيانات المخيم. سيتم إرسال طلبك مباشرة لمدير المخيم للمراجعة والاعتماد.
+        هذا النموذج للأسر غير المسجلة مسبقاً فقط. <strong>تنبيه:</strong> يُسمح بحساب واحد لكل أسرة (لا يمكن التسجيل مرتين برقم هوية الزوج ورقم هوية الزوجة أو أي فرد مسجل مسبقاً).
       </div>
+      <div id="regErrorBox" class="alert alert-danger hidden"></div>
       <div id="regFormContainer"></div>
       <div class="mt-3">
         <button class="btn btn-primary btn-block" id="btnSubmitNewFamily" onclick="submitNewFamily()">إرسال طلب التسجيل للاعتماد</button>
@@ -430,6 +431,7 @@
         <button class="btn btn-sm btn-outline" id="btnOpenChangePass" onclick="openChangeMyPassModal()">🔑 تغيير كلمة المرور</button>
       </div>
       <div id="resPassCooldownNote" class="text-muted mb-2"></div>
+      <div id="resEditErrorBox" class="alert alert-danger hidden"></div>
       <div id="resFormContainer"></div>
 
       <div class="card" style="background:#f8fafc; margin-top:12px;">
@@ -462,7 +464,7 @@
     </div>
 
     <div id="emptyDbBanner" class="alert alert-warn hidden">
-      <strong>قاعدة البيانات في Firebase فارغة حالياً!</strong> ارفع ملف <strong>مخيم شمس 2 كامل.xlsx</strong> مرة واحدة ليتم حفظ جميع الـ 78 أسرة تلقائياً في السحابة.
+      <strong>قاعدة البيانات في Firebase فارغة حالياً!</strong> ارفع ملف <strong>مخيم شمس 2 كامل.xlsx</strong> مرة واحدة ليتم حفظ جميع الأسر تلقائياً في السحابة.
       <div class="mt-2">
         <button class="btn btn-sm btn-primary" onclick="jumpToAdminTab('settings')">اضغط هنا لرفع ملف الإكسل الآن 📥</button>
       </div>
@@ -685,7 +687,7 @@
       <div class="card">
         <h3 class="card-title">📥 استيراد ملف إكسل المخيم (مخيم شمس 2 كامل.xlsx) إلى السحابة</h3>
         <div class="alert alert-info">
-          اختر ملف <strong>مخيم شمس 2 كامل.xlsx</strong> من جهازك واضغط زر الرفع. سيتم قراءة جميع الأسر (78 أسرة) وحفظها مباشرة في قاعدة بيانات Firebase بكلمة مرور افتراضية <strong>1234</strong>، وكل مستفيد يدخل لاحقاً يغيّر كلمة سرّه ويُكمل أو يُعدّل بيانات أسرته بنفسه.
+          اختر ملف <strong>مخيم شمس 2 كامل.xlsx</strong> من جهازك واضغط زر الرفع. سيتم قراءة جميع الأسر وحفظها مباشرة في قاعدة بيانات Firebase بكلمة مرور افتراضية <strong>1234</strong>، وكل مستفيد يدخل لاحقاً يغيّر كلمة سرّه ويُكمل أو يُعدّل بيانات أسرته بنفسه.
         </div>
         <div class="form-group">
           <label>اختر ملف الإكسل (.xlsx أو .xls)</label>
@@ -743,7 +745,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import {
-    getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, where
+    initializeFirestore, getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, where
   } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -757,7 +759,16 @@
   };
 
   const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+
+  // Force Long Polling for weak / unstable mobile internet connections
+  let db;
+  try {
+    db = initializeFirestore(app, {
+      experimentalForceLongPolling: true
+    });
+  } catch (e) {
+    db = getFirestore(app);
+  }
 
   // ================= CONSTANTS & STATE =================
   const PASS_COOLDOWN_DAYS = 14; // تغيير كلمة المرور كل أسبوعين مرة
@@ -786,11 +797,68 @@
     lastExportCols: []
   };
 
+  // ================= CONNECTION STATUS & RETRY =================
+  function setConnStatus(mode, msg) {
+    const pill = document.getElementById("connStatus");
+    if (mode === "ok") {
+      pill.innerHTML = `<span class="dot"></span> ${msg || "متصل بـ Firebase"}`;
+      showGlobalError("");
+    } else if (mode === "loading") {
+      pill.innerHTML = `<span class="dot loading"></span> ${msg || "جاري الاتصال..."}`;
+    } else {
+      pill.innerHTML = `<span class="dot err"></span> ${msg || "ضعف في الاتصال"}`;
+    }
+  }
+
+  async function withRetry(fn, retries = 2, delayMs = 1500) {
+    let lastErr;
+    for (let i = 0; i <= retries; i++) {
+      try {
+        const res = await fn();
+        setConnStatus("ok");
+        return res;
+      } catch (err) {
+        lastErr = err;
+        const m = String(err?.message || "").toLowerCase();
+        const isNet = m.includes("offline") || m.includes("unavailable") || m.includes("network") || m.includes("failed to get");
+        if (i < retries && isNet) {
+          setConnStatus("loading", `إعادة المحاولة (${i + 1})...`);
+          await new Promise(r => setTimeout(r, delayMs * (i + 1)));
+          continue;
+        }
+        throw err;
+      }
+    }
+    throw lastErr;
+  }
+
+  window.addEventListener("online", () => {
+    setConnStatus("loading", "عادت الشبكة، جاري الفحص...");
+    initApp(true);
+  });
+  window.addEventListener("offline", () => {
+    setConnStatus("err", "لا يوجد إنترنت حالياً");
+  });
+
   // ================= HELPERS =================
   function toEnglishDigits(str) {
     return String(str ?? "")
       .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
       .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+  }
+
+  window.hideBox = function(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("hidden");
+  };
+
+  function showBox(id, html, type = "danger") {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = `alert alert-${type}`;
+    el.innerHTML = html;
+    el.classList.remove("hidden");
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   window.togglePassVisibility = function(inputId, btn) {
@@ -805,7 +873,7 @@
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3800);
+    window._toastTimer = setTimeout(() => el.classList.add("hidden"), 4200);
   }
 
   function showGlobalError(msg) {
@@ -823,6 +891,113 @@
     let s = toEnglishDigits(v).replace(/\.0$/, "").replace(/[^\d]/g, "").trim();
     if (s.length === 9 && s.startsWith("5")) s = "0" + s;
     return s;
+  }
+
+  function maskName(fullName) {
+    const parts = String(fullName || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length <= 2) return fullName || "أسرة مسجلة";
+    return `${parts[0]} ... ${parts[parts.length - 1]}`;
+  }
+
+  function buildMemberIds(fam) {
+    const set = new Set();
+    const h = cleanId(fam.headId);
+    if (h.length >= 6) set.add(h);
+    (fam.members || []).forEach(m => {
+      const mid = cleanId(m.id);
+      if (mid.length >= 6) set.add(mid);
+    });
+    return [...set];
+  }
+
+  // Deep check across ALL existing families (head + spouse + children) AND pending requests
+  async function findIdConflictInCloud(idsToCheck, excludeHeadId = null) {
+    const targetSet = new Set(idsToCheck.map(cleanId).filter(x => x.length >= 6));
+    if (!targetSet.size) return null;
+
+    const [famSnap, reqSnap] = await withRetry(() => Promise.all([
+      getDocs(collection(db, "families")),
+      getDocs(query(collection(db, "requests"), where("status", "==", "pending")))
+    ]));
+
+    // 1. Check registered families (headId, memberIds, and members array)
+    for (const d of famSnap.docs) {
+      const fam = d.data();
+      const famHeadId = cleanId(d.id || fam.headId);
+      if (excludeHeadId && famHeadId === cleanId(excludeHeadId)) continue;
+
+      if (targetSet.has(famHeadId)) {
+        return {
+          matchedId: famHeadId,
+          source: "family",
+          role: "رب الأسرة",
+          ownerNameMasked: maskName(fam.headName),
+          ownerHeadId: famHeadId
+        };
+      }
+
+      // Check members array (covers existing 78 families already in Firestore)
+      const members = Array.isArray(fam.members) ? fam.members : [];
+      for (const m of members) {
+        const mid = cleanId(m.id);
+        if (mid.length >= 6 && targetSet.has(mid)) {
+          return {
+            matchedId: mid,
+            source: "family",
+            role: m.relation || "فرد في الأسرة",
+            ownerNameMasked: maskName(fam.headName),
+            ownerHeadId: famHeadId
+          };
+        }
+      }
+
+      // Also check memberIds index if present
+      const mIds = Array.isArray(fam.memberIds) ? fam.memberIds : [];
+      for (const midRaw of mIds) {
+        const mid = cleanId(midRaw);
+        if (mid.length >= 6 && targetSet.has(mid)) {
+          return {
+            matchedId: mid,
+            source: "family",
+            role: "فرد في الأسرة",
+            ownerNameMasked: maskName(fam.headName),
+            ownerHeadId: famHeadId
+          };
+        }
+      }
+    }
+
+    // 2. Check pending registration/edit requests so spouses can't double-apply simultaneously
+    for (const d of reqSnap.docs) {
+      const req = d.data();
+      const reqHeadId = cleanId(req.headId || req.newData?.headId);
+      if (excludeHeadId && reqHeadId === cleanId(excludeHeadId)) continue;
+
+      if (targetSet.has(reqHeadId)) {
+        return {
+          matchedId: reqHeadId,
+          source: "pending_request",
+          role: "رب الأسرة",
+          ownerNameMasked: maskName(req.headName || req.newData?.headName),
+          ownerHeadId: reqHeadId
+        };
+      }
+      const reqMembers = Array.isArray(req.newData?.members) ? req.newData.members : [];
+      for (const m of reqMembers) {
+        const mid = cleanId(m.id);
+        if (mid.length >= 6 && targetSet.has(mid)) {
+          return {
+            matchedId: mid,
+            source: "pending_request",
+            role: m.relation || "فرد في الأسرة",
+            ownerNameMasked: maskName(req.headName || req.newData?.headName),
+            ownerHeadId: reqHeadId
+          };
+        }
+      }
+    }
+
+    return null;
   }
 
   function calcAgeObj(dob) {
@@ -885,28 +1060,30 @@
     return Math.ceil(PASS_COOLDOWN_DAYS - daysPassed);
   }
 
-  // ================= CONNECTION CHECK =================
-  async function initApp() {
-    const pill = document.getElementById("connStatus");
+  // ================= CONNECTION INIT =================
+  async function initApp(isReconnect = false) {
+    setConnStatus("loading", "جاري الاتصال...");
     try {
       const cfgRef = doc(db, "settings", "config");
-      const snap = await getDoc(cfgRef);
+      const snap = await withRetry(() => getDoc(cfgRef), 3, 1200);
       if (snap.exists() && snap.data().adminPassword) {
         state.adminPassword = String(snap.data().adminPassword);
       } else {
         state.adminPassword = "admin2026";
         try { await setDoc(cfgRef, { adminPassword: "admin2026", campName: "مخيم شمس 2" }, { merge: true }); } catch (_) {}
       }
-      pill.innerHTML = `<span class="dot"></span> متصل بـ Firebase`;
-      showGlobalError("");
+      setConnStatus("ok");
     } catch (err) {
       console.error(err);
-      pill.innerHTML = `<span class="dot err"></span> خطأ في الاتصال`;
-      showGlobalError(`تعذر الاتصال بقاعدة بيانات Firebase. تأكد من تفعيل <strong>Firestore Database</strong> ونشر قواعد الأمان (Rules). تفاصيل: ${escapeHtml(err.message)}`);
+      setConnStatus("err", "الإنترنت ضعيف");
+      showGlobalError(`ضعف مؤقت في الاتصال بقاعدة البيانات. سيعيد الموقع المحاولة تلقائياً عند تسجيل الدخول أو <button class="btn btn-sm btn-outline" style="margin-right:8px;" onclick="retryConnection()">إعادة المحاولة الآن</button>`);
     }
-    renderFamilyForm("regFormContainer", createEmptyFamily(), "reg");
-    document.getElementById("aidDate").value = new Date().toISOString().slice(0, 10);
+    if (!isReconnect) {
+      renderFamilyForm("regFormContainer", createEmptyFamily(), "reg");
+      document.getElementById("aidDate").value = new Date().toISOString().slice(0, 10);
+    }
   }
+  window.retryConnection = () => initApp(true);
 
   // ================= FAMILY FORM BUILDER =================
   function createEmptyFamily() {
@@ -1213,7 +1390,7 @@
 
     const totalCount = Math.max(Number(document.getElementById(`${prefix}_totalCount`).value || members.length), members.length);
 
-    return {
+    const famObj = {
       headName,
       headId,
       headGender,
@@ -1234,6 +1411,19 @@
       totalCount,
       members
     };
+    famObj.memberIds = buildMemberIds(famObj);
+    return famObj;
+  }
+
+  function findInternalDuplicateId(members) {
+    const seen = new Set();
+    for (const m of members) {
+      const id = cleanId(m.id);
+      if (id.length < 6) continue;
+      if (seen.has(id)) return id;
+      seen.add(id);
+    }
+    return null;
   }
 
   window.handleProofUpload = function(event, key) {
@@ -1270,6 +1460,8 @@
     document.getElementById("panelLogin").classList.toggle("hidden", tab !== "login");
     document.getElementById("panelRegister").classList.toggle("hidden", tab !== "register");
     document.getElementById("panelAdminLogin").classList.toggle("hidden", tab !== "admin");
+    hideBox("loginErrorBox");
+    hideBox("regErrorBox");
   };
 
   window.logout = function() {
@@ -1282,10 +1474,13 @@
     document.getElementById("btnLogout").classList.add("hidden");
     document.getElementById("loginPass").value = "";
     document.getElementById("adminPassInput").value = "";
+    hideBox("loginErrorBox");
+    hideBox("regErrorBox");
   };
 
-  // ================= RESIDENT LOGIN & MANDATORY PASSWORD CHANGE =================
+  // ================= RESIDENT LOGIN (WITH SPOUSE / DUPLICATE FAMILY GUARD) =================
   window.residentLogin = async function() {
+    hideBox("loginErrorBox");
     const id = cleanId(document.getElementById("loginId").value);
     const pass = toEnglishDigits(document.getElementById("loginPass").value).trim();
     if (!id || id.length < 5) return toast("الرجاء إدخال رقم هوية صحيح");
@@ -1294,17 +1489,36 @@
     const btn = document.getElementById("btnResidentLogin");
     btn.disabled = true; btn.textContent = "جاري التحقق...";
     try {
-      const snap = await getDoc(doc(db, "families", id));
+      const snap = await withRetry(() => getDoc(doc(db, "families", id)));
       if (!snap.exists()) {
-        toast("رقم الهوية غير مسجل في المخيم. يمكنك تقديم طلب تسجيل أسرة جديدة.");
+        // Check if this ID belongs to a spouse or member of an already registered family (or pending request)
+        const conflict = await findIdConflictInCloud([id]);
+        if (conflict && conflict.source === "family") {
+          showBox(
+            "loginErrorBox",
+            `<strong>⛔ هذا المستخدم مسجّل مسبقاً!</strong><br>رقم الهوية <strong>${escapeHtml(id)}</strong> مسجّل بالفعل بصفة <strong>(${escapeHtml(conflict.role)})</strong> ضمن أسرة مسجّلة في المخيم (${escapeHtml(conflict.ownerNameMasked)}).<br>يُسمح بحساب واحد فقط لكل أسرة؛ يرجى تسجيل الدخول برقم هوية <strong>رب الأسرة الأساسي</strong>.`
+          );
+          return;
+        }
+        if (conflict && conflict.source === "pending_request") {
+          showBox(
+            "loginErrorBox",
+            `<strong>⏳ طلبك قيد المراجعة!</strong><br>رقم الهوية <strong>${escapeHtml(id)}</strong> موجود بالفعل ضمن طلب تسجيل جديد قيد المراجعة لدى مدير المخيم. بعد الاعتماد يمكنك الدخول بكلمة المرور 1234.`,
+            "warn"
+          );
+          return;
+        }
+        showBox("loginErrorBox", "رقم الهوية غير مسجل في المخيم. إذا كانت أسرتك غير مسجلة نهائياً، يمكنك تقديم طلب من تبويب <strong>تسجيل أسرة جديدة</strong>.", "warn");
         return;
       }
+
       const fam = { ...snap.data(), headId: snap.id };
       const storedPass = toEnglishDigits(fam.password || "1234").trim();
       if (pass !== storedPass) {
-        toast("كلمة المرور غير صحيحة");
+        showBox("loginErrorBox", "كلمة المرور غير صحيحة. تأكد منها أو اضغط (إظهار) للتأكد من الأرقام.");
         return;
       }
+
       state.role = "resident";
       state.currentFamily = fam;
       document.getElementById("viewAuth").classList.add("hidden");
@@ -1320,7 +1534,7 @@
       }
     } catch (err) {
       console.error(err);
-      toast("حدث خطأ أثناء الاتصال: " + err.message);
+      toast("تعذر الاتصال حالياً بسبب ضعف الإنترنت، حاول مرة أخرى");
     } finally {
       btn.disabled = false; btn.textContent = "دخول إلى ملف الأسرة";
     }
@@ -1337,11 +1551,11 @@
     btn.disabled = true; btn.textContent = "جاري الحفظ...";
     try {
       const now = Date.now();
-      await updateDoc(doc(db, "families", state.currentFamily.headId), {
+      await withRetry(() => updateDoc(doc(db, "families", state.currentFamily.headId), {
         password: p1,
         mustChangePassword: false,
         lastPasswordChangedAt: now
-      });
+      }));
       state.currentFamily.password = p1;
       state.currentFamily.mustChangePassword = false;
       state.currentFamily.lastPasswordChangedAt = now;
@@ -1401,11 +1615,11 @@
     if (p1 !== p2) return toast("كلمتا المرور غير متطابقتين");
 
     const now = Date.now();
-    await updateDoc(doc(db, "families", state.currentFamily.headId), {
+    await withRetry(() => updateDoc(doc(db, "families", state.currentFamily.headId), {
       password: p1,
       mustChangePassword: false,
       lastPasswordChangedAt: now
-    });
+    }));
     state.currentFamily.password = p1;
     state.currentFamily.lastPasswordChangedAt = now;
     closeModal();
@@ -1437,6 +1651,7 @@
     document.getElementById("resStatStatus").textContent = fam.socialStatus || "-";
     document.getElementById("resStatPhone").textContent = fam.phone || "-";
     updateResidentPassCooldownUI();
+    hideBox("resEditErrorBox");
 
     renderFamilyForm("resFormContainer", fam, "res");
     state.proofImages.res = "";
@@ -1453,7 +1668,7 @@
 
     try {
       const q = query(collection(db, "requests"), where("headId", "==", fam.headId));
-      const snap = await getDocs(q);
+      const snap = await withRetry(() => getDocs(q));
       const myReqs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       if (myReqs.length > 0) {
@@ -1484,12 +1699,30 @@
   }
 
   window.submitResidentEditRequest = async function() {
+    hideBox("resEditErrorBox");
     const data = collectFamilyForm("res");
     if (!data.headName || !data.phone) return toast("يرجى تعبئة الاسم ورقم الجوال");
+
+    const dupInside = findInternalDuplicateId(data.members);
+    if (dupInside) {
+      showBox("resEditErrorBox", `⛔ رقم الهوية <strong>${escapeHtml(dupInside)}</strong> مكرر مرتين داخل نفس أسرتك. يرجى التصحيح أولاً.`);
+      return;
+    }
+
     const btn = document.getElementById("btnSendEditReq");
-    btn.disabled = true; btn.textContent = "جاري الإرسال...";
+    btn.disabled = true; btn.textContent = "جاري التحقق والإرسال...";
     try {
-      await addDoc(collection(db, "requests"), {
+      const conflict = await findIdConflictInCloud(data.memberIds, state.currentFamily.headId);
+      if (conflict) {
+        showBox(
+          "resEditErrorBox",
+          `<strong>⛔ تعارض في رقم الهوية!</strong><br>رقم الهوية <strong>${escapeHtml(conflict.matchedId)}</strong> مسجّل مسبقاً ضمن أسرة أخرى في المخيم (${escapeHtml(conflict.ownerNameMasked)}). يرجى مراجعة الرقم أو التواصل مع الإدارة.`
+        );
+        btn.disabled = false; btn.textContent = "إرسال طلب التعديل لمدير المخيم";
+        return;
+      }
+
+      await withRetry(() => addDoc(collection(db, "requests"), {
         type: "edit",
         status: "pending",
         headId: state.currentFamily.headId,
@@ -1499,7 +1732,7 @@
         note: document.getElementById("resEditNote").value.trim(),
         proofImage: state.proofImages.res || "",
         createdAt: Date.now()
-      });
+      }));
       toast("تم إرسال طلب التعديل بنجاح وسيراجعه مدير المخيم");
       await openResidentPortal();
     } catch (err) {
@@ -1508,22 +1741,43 @@
     }
   };
 
-  // ================= NEW FAMILY REGISTRATION =================
+  // ================= NEW FAMILY REGISTRATION (STRICT ANTI-DUPLICATE SPOUSE/MEMBER CHECK) =================
   window.submitNewFamily = async function() {
+    hideBox("regErrorBox");
     const data = collectFamilyForm("reg");
     if (!data.headName || data.headId.length < 7 || !data.phone) {
       return toast("الرجاء إدخال اسم رب الأسرة رباعي ورقم الهوية الصحيح ورقم الجوال");
     }
+
+    const dupInside = findInternalDuplicateId(data.members);
+    if (dupInside) {
+      showBox("regErrorBox", `⛔ رقم الهوية <strong>${escapeHtml(dupInside)}</strong> مكرر أكثر من مرة داخل النموذج نفسه. يرجى التأكد من أرقام هويات أفراد الأسرة.`);
+      return;
+    }
+
     const btn = document.getElementById("btnSubmitNewFamily");
-    btn.disabled = true; btn.textContent = "جاري الإرسال...";
+    btn.disabled = true; btn.textContent = "جاري فحص التكرار في السحابة...";
     try {
-      const existing = await getDoc(doc(db, "families", data.headId));
-      if (existing.exists()) {
-        toast("رقم الهوية هذا مسجل مسبقاً في المخيم! يرجى الدخول من تبويب (دخول المستفيدين) بكلمة المرور 1234.");
+      // Check headId AND every spouse/member ID against ALL registered families AND pending requests
+      const conflict = await findIdConflictInCloud(data.memberIds);
+      if (conflict) {
+        if (conflict.source === "family") {
+          showBox(
+            "regErrorBox",
+            `<strong>⛔ هذا المستخدم مسجّل مسبقاً! لا يمكن إنشاء حساب ثانٍ لنفس الأسرة.</strong><br>رقم الهوية <strong>${escapeHtml(conflict.matchedId)}</strong> مسجّل بالفعل بصفة <strong>(${escapeHtml(conflict.role)})</strong> ضمن ملف أسرة مسجلة في المخيم (${escapeHtml(conflict.ownerNameMasked)}).<br>يُسمح بحساب واحد فقط لكل أسرة (للزوج أو الزوجة وليس للاثنين معاً) — يرجى الدخول من تبويب <strong>دخول المستفيدين</strong> برقم هوية رب الأسرة.`
+          );
+        } else {
+          showBox(
+            "regErrorBox",
+            `<strong>⏳ هذا المستخدم لديه طلب تسجيل قيد المراجعة مسبقاً!</strong><br>رقم الهوية <strong>${escapeHtml(conflict.matchedId)}</strong> موجود بالفعل ضمن طلب تسجيل مُرسَل مسبقاً لمدير المخيم. يرجى انتظار اعتماد الطلب بدلاً من التسجيل مرتين.`,
+            "warn"
+          );
+        }
         btn.disabled = false; btn.textContent = "إرسال طلب التسجيل للاعتماد";
         return;
       }
-      await addDoc(collection(db, "requests"), {
+
+      await withRetry(() => addDoc(collection(db, "requests"), {
         type: "new_family",
         status: "pending",
         headId: data.headId,
@@ -1532,12 +1786,12 @@
         note: "طلب تسجيل أسرة جديدة",
         proofImage: "",
         createdAt: Date.now()
-      });
+      }));
       toast("تم إرسال طلب تسجيل أسرتك بنجاح! بعد اعتماد المدير يمكنك الدخول بكلمة المرور 1234.");
       renderFamilyForm("regFormContainer", createEmptyFamily(), "reg");
       switchAuthTab("login");
     } catch (err) {
-      toast("خطأ أثناء إرسال الطلب: " + err.message);
+      toast("تعذر إرسال الطلب بسبب ضعف الإنترنت، حاول مجدداً");
     } finally {
       btn.disabled = false; btn.textContent = "إرسال طلب التسجيل للاعتماد";
     }
@@ -1551,12 +1805,11 @@
     const btn = document.getElementById("btnAdminLogin");
     btn.disabled = true; btn.textContent = "جاري الدخول...";
     try {
-      const snap = await getDoc(doc(db, "settings", "config"));
+      const snap = await withRetry(() => getDoc(doc(db, "settings", "config")));
       const actualPass = (snap.exists() && snap.data().adminPassword)
         ? toEnglishDigits(snap.data().adminPassword).trim()
         : toEnglishDigits(state.adminPassword || "admin2026").trim();
 
-      // Match exact password, OR case-insensitive if still using default admin2026 (fixes iOS auto-cap Admin2026)
       const isMatch = (raw === actualPass) || (actualPass === "admin2026" && raw.toLowerCase() === "admin2026");
       if (!isMatch) {
         toast("كلمة مرور المدير غير صحيحة — اضغط (إظهار) للتأكد من الأحرف");
@@ -1572,7 +1825,7 @@
       updateExportUI();
     } catch (err) {
       console.error(err);
-      toast("خطأ في الاتصال بـ Firebase: " + err.message);
+      toast("تعذر الاتصال حالياً بسبب ضعف الإنترنت، أعد المحاولة");
     } finally {
       btn.disabled = false; btn.textContent = "دخول لوحة التحكم";
     }
@@ -1604,7 +1857,7 @@
     const p2 = toEnglishDigits(document.getElementById("modalAdminPass2").value).trim();
     if (p1.length < 4) return toast("اختر كلمة مرور من 4 خانات على الأقل");
     if (p1 !== p2) return toast("كلمتا المرور غير متطابقتين");
-    await setDoc(doc(db, "settings", "config"), { adminPassword: p1 }, { merge: true });
+    await withRetry(() => setDoc(doc(db, "settings", "config"), { adminPassword: p1 }, { merge: true }));
     state.adminPassword = p1;
     closeModal();
     toast("تم تغيير كلمة مرور المدير بنجاح!");
@@ -1612,11 +1865,11 @@
 
   window.refreshAllAdminData = async function() {
     toast("جاري تحميل البيانات من Firebase...");
-    const [famSnap, reqSnap, aidSnap] = await Promise.all([
+    const [famSnap, reqSnap, aidSnap] = await withRetry(() => Promise.all([
       getDocs(collection(db, "families")),
       getDocs(collection(db, "requests")),
       getDocs(collection(db, "distributions"))
-    ]);
+    ]));
     state.adminFamilies = famSnap.docs.map(d => ({ ...d.data(), headId: d.id }));
     state.adminRequests = reqSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     state.adminDistributions = aidSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -1720,12 +1973,10 @@
     `;
   }
 
-  // ================= DUPLICATE ID DETECTOR =================
+  // ================= DUPLICATE ID DETECTOR (ADMIN) =================
   function findDuplicateIds(candidateFam, excludeHeadId) {
     const conflicts = [];
-    const candidateIds = new Set();
-    if (candidateFam.headId) candidateIds.add(candidateFam.headId);
-    (candidateFam.members || []).forEach(m => { if (m.id && m.id.length >= 6) candidateIds.add(m.id); });
+    const candidateIds = new Set(buildMemberIds(candidateFam));
 
     state.adminFamilies.forEach(fam => {
       if (fam.headId === excludeHeadId) return;
@@ -1733,8 +1984,9 @@
         conflicts.push(`الهوية ${fam.headId} مسجلة كرب أسرة (${fam.headName})`);
       }
       (fam.members || []).forEach(m => {
-        if (m.id && candidateIds.has(m.id)) {
-          conflicts.push(`الهوية ${m.id} (${m.name}) مسجلة مسبقاً ضمن أسرة ${fam.headName}`);
+        const mid = cleanId(m.id);
+        if (mid && candidateIds.has(mid)) {
+          conflicts.push(`الهوية ${mid} (${m.name}) مسجلة مسبقاً ضمن أسرة ${fam.headName}`);
         }
       });
     });
@@ -1803,12 +2055,12 @@
     const req = state.adminRequests.find(r => r.id === reqId);
     if (!req) return;
     try {
-      const nd = req.newData;
+      const nd = { ...req.newData, memberIds: buildMemberIds(req.newData) };
       const famRef = doc(db, "families", nd.headId);
-      const oldSnap = await getDoc(famRef);
+      const oldSnap = await withRetry(() => getDoc(famRef));
       const base = oldSnap.exists() ? oldSnap.data() : { password: "1234", mustChangePassword: true, lastPasswordChangedAt: 0, createdAt: Date.now() };
-      await setDoc(famRef, { ...base, ...nd, updatedAt: Date.now() });
-      await updateDoc(doc(db, "requests", reqId), { status: "approved", reviewedAt: Date.now() });
+      await withRetry(() => setDoc(famRef, { ...base, ...nd, updatedAt: Date.now() }));
+      await withRetry(() => updateDoc(doc(db, "requests", reqId), { status: "approved", reviewedAt: Date.now() }));
       toast("تم اعتماد الطلب وتحديث قاعدة البيانات بنجاح");
       await refreshAllAdminData();
     } catch (err) {
@@ -1820,11 +2072,11 @@
     const reason = prompt("اكتب سبب الرفض (سيظهر للمستفيد):");
     if (reason === null) return;
     try {
-      await updateDoc(doc(db, "requests", reqId), {
+      await withRetry(() => updateDoc(doc(db, "requests", reqId), {
         status: "rejected",
         rejectionReason: reason.trim() || "يرجى مراجعة بيانات الطلب والتأكد منها",
         reviewedAt: Date.now()
-      });
+      }));
       toast("تم رفض الطلب");
       await refreshAllAdminData();
     } catch (err) {
@@ -1897,11 +2149,11 @@
 
     try {
       const famRef = doc(db, "families", data.headId);
-      const oldSnap = await getDoc(famRef);
+      const oldSnap = await withRetry(() => getDoc(famRef));
       const base = oldSnap.exists() ? oldSnap.data() : { password: "1234", mustChangePassword: true, lastPasswordChangedAt: 0, createdAt: Date.now() };
-      await setDoc(famRef, { ...base, ...data, updatedAt: Date.now() });
+      await withRetry(() => setDoc(famRef, { ...base, ...data, updatedAt: Date.now() }));
       if (originalHeadId && originalHeadId !== data.headId) {
-        await deleteDoc(doc(db, "families", originalHeadId));
+        await withRetry(() => deleteDoc(doc(db, "families", originalHeadId)));
       }
       closeModal();
       toast("تم حفظ ملف الأسرة بنجاح");
@@ -1913,17 +2165,17 @@
 
   window.resetFamilyPassword = async function(headId) {
     if (!confirm("هل تريد إعادة كلمة مرور هذه الأسرة إلى 1234 وإجبارها على التغيير عند الدخول القادم؟")) return;
-    await updateDoc(doc(db, "families", headId), {
+    await withRetry(() => updateDoc(doc(db, "families", headId), {
       password: "1234",
       mustChangePassword: true,
       lastPasswordChangedAt: 0
-    });
+    }));
     toast("تمت إعادة كلمة المرور إلى 1234 وإتاحة التغيير الفوري");
   };
 
   window.deleteFamily = async function(headId) {
     if (!confirm("هل أنت متأكد من حذف ملف هذه الأسرة نهائياً؟")) return;
-    await deleteDoc(doc(db, "families", headId));
+    await withRetry(() => deleteDoc(doc(db, "families", headId)));
     toast("تم حذف الأسرة");
     await refreshAllAdminData();
   };
@@ -2095,7 +2347,7 @@
     const date = document.getElementById("aidDate").value;
     const donor = document.getElementById("aidDonor").value.trim();
     if (!title) return toast("اكتب اسم المساعدة / الحملة");
-    await addDoc(collection(db, "distributions"), { title, date, donor, recipients: [], createdAt: Date.now() });
+    await withRetry(() => addDoc(collection(db, "distributions"), { title, date, donor, recipients: [], createdAt: Date.now() }));
     document.getElementById("aidTitle").value = "";
     document.getElementById("aidDonor").value = "";
     toast("تم إنشاء حملة التوزيع");
@@ -2150,7 +2402,7 @@
 
   window.saveAidRecipients = async function(aidId) {
     const ids = [...document.querySelectorAll(".aid-chk:checked")].map(c => c.value);
-    await updateDoc(doc(db, "distributions", aidId), { recipients: ids });
+    await withRetry(() => updateDoc(doc(db, "distributions", aidId), { recipients: ids }));
     closeModal();
     toast(`تم حفظ ${ids.length} أسرة مستلمة`);
     await refreshAllAdminData();
@@ -2158,11 +2410,11 @@
 
   window.deleteAidCampaign = async function(aidId) {
     if (!confirm("حذف سجل هذه الحملة؟")) return;
-    await deleteDoc(doc(db, "distributions", aidId));
+    await withRetry(() => deleteDoc(doc(db, "distributions", aidId)));
     await refreshAllAdminData();
   };
 
-  // ================= EXCEL IMPORTER (TAILORED FOR مخيم شمس 2 كامل.xlsx) =================
+  // ================= EXCEL IMPORTER =================
   window.importCampExcel = async function() {
     const file = document.getElementById("excelFileInput").files[0];
     if (!file) return toast("اختر ملف الإكسل أولاً");
@@ -2223,7 +2475,7 @@
         const femaleHeadedRaw = String(r[25] || "").trim();
         const femaleHeaded = femaleHeadedRaw === "نعم" || femaleHeadedRaw === "1";
 
-        toUpload.push({
+        const famObj = {
           headId,
           headName,
           headGender,
@@ -2249,7 +2501,9 @@
           mustChangePassword: true,
           lastPasswordChangedAt: 0,
           updatedAt: Date.now()
-        });
+        };
+        famObj.memberIds = buildMemberIds(famObj);
+        toUpload.push(famObj);
       }
 
       if (!toUpload.length) {
@@ -2260,13 +2514,13 @@
       let done = 0;
       for (const fam of toUpload) {
         const ref = doc(db, "families", fam.headId);
-        const ex = await getDoc(ref);
+        const ex = await withRetry(() => getDoc(ref));
         if (ex.exists()) {
           fam.password = ex.data().password || "1234";
           fam.mustChangePassword = ex.data().mustChangePassword !== false;
           fam.lastPasswordChangedAt = ex.data().lastPasswordChangedAt || 0;
         }
-        await setDoc(ref, fam, { merge: true });
+        await withRetry(() => setDoc(ref, fam, { merge: true }));
         done++;
         const pct = Math.round((done / toUpload.length) * 100);
         progFill.style.width = pct + "%";
@@ -2338,7 +2592,8 @@
       }
     ];
     for (const d of demos) {
-      await setDoc(doc(db, "families", d.headId), d, { merge: true });
+      d.memberIds = buildMemberIds(d);
+      await withRetry(() => setDoc(doc(db, "families", d.headId), d, { merge: true }));
     }
     toast("تمت إضافة 4 أسر تجريبية بنجاح");
     await refreshAllAdminData();
@@ -2387,13 +2642,13 @@
   window.changeAdminPassword = async function() {
     const p = toEnglishDigits(document.getElementById("newAdminPass").value).trim();
     if (p.length < 4) return toast("اختر كلمة مرور من 4 خانات على الأقل");
-    await setDoc(doc(db, "settings", "config"), { adminPassword: p }, { merge: true });
+    await withRetry(() => setDoc(doc(db, "settings", "config"), { adminPassword: p }, { merge: true }));
     state.adminPassword = p;
     document.getElementById("newAdminPass").value = "";
     toast("تم تغيير كلمة مرور المدير بنجاح!");
   };
 
-  initApp();
+  initApp(false);
 </script>
 </body>
 </html>
