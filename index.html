@@ -1140,7 +1140,7 @@
 
       <div class="grid grid-3 mt-2">
         <div class="form-group">
-          <label>تاريخ ميلاد رب الأسرة</label>
+          <label>تاريخ ميلاد رب الأسرة *</label>
           <input type="date" id="${prefix}_headDob" value="${escapeHtml(fam.headDob || '')}" onchange="syncHeadMember('${prefix}')" />
         </div>
         <div class="form-group">
@@ -1209,10 +1209,13 @@
       <div class="card-title" style="margin-bottom:8px;">
         <span>تفصيل جميع أفراد الأسرة (بمن فيهم رب الأسرة والزوجة والأطفال)</span>
       </div>
+      <div class="alert alert-info" style="margin-bottom:8px;">
+        <strong>شرط إلزامي:</strong> يجب أن يطابق عدد البطاقات بالأسفل إجمالي عدد أفراد الأسرة بالكامل، وأن تُعبّأ <strong>جميع بيانات كل فرد 100%</strong> (الاسم رباعي، رقم الهوية 9 أرقام، صلة القرابة، الجنس، وتاريخ الميلاد) ولن يُقبل إرسال الطلب إذا وُجد أي نقص.
+      </div>
       <div class="flex-row mb-2" style="background:#f0fdfa;padding:10px;border-radius:10px;border:1px solid #99f6e4;">
         <div style="display:flex;align-items:center;gap:8px;">
-          <label style="margin:0;">إجمالي عدد أفراد الأسرة:</label>
-          <input type="number" id="${prefix}_totalCount" value="${totalCount}" min="1" max="30" style="width:85px;" oninput="checkCountMatch('${prefix}')" />
+          <label style="margin:0;">إجمالي عدد أفراد الأسرة *:</label>
+          <input type="number" id="${prefix}_totalCount" value="${totalCount}" min="1" max="30" style="width:85px;" onchange="onTotalCountChanged('${prefix}')" oninput="checkCountMatch('${prefix}')" />
         </div>
         <button type="button" class="btn btn-sm btn-primary" onclick="adjustMemberRows('${prefix}')">توليد صفوف حسب العدد</button>
         <button type="button" class="btn btn-sm btn-outline" onclick="addSingleMemberRow('${prefix}')">+ إضافة فرد / مولود</button>
@@ -1245,15 +1248,15 @@
       </div>
       <div class="grid grid-3">
         <div class="form-group">
-          <label>الاسم رباعي</label>
-          <input type="text" data-f="name" value="${escapeHtml(m.name || '')}" ${isHead ? 'readonly' : ''} placeholder="اسم الفرد رباعي" />
+          <label>الاسم رباعي *</label>
+          <input type="text" data-f="name" value="${escapeHtml(m.name || '')}" ${isHead ? 'readonly' : ''} placeholder="الاسم رباعي كاملاً" />
         </div>
         <div class="form-group">
-          <label>رقم الهوية</label>
-          <input type="tel" data-f="id" value="${escapeHtml(m.id || '')}" ${isHead ? 'readonly' : ''} placeholder="رقم الهوية" inputmode="numeric" />
+          <label>رقم الهوية *</label>
+          <input type="tel" data-f="id" value="${escapeHtml(m.id || '')}" ${isHead ? 'readonly' : ''} placeholder="9 أرقام" inputmode="numeric" maxlength="9" />
         </div>
         <div class="form-group">
-          <label>صلة القرابة</label>
+          <label>صلة القرابة *</label>
           <select data-f="relation" ${isHead ? 'disabled' : ''}>
             ${RELATION_OPTIONS.map(r => `<option value="${r}" ${(m.relation || (isHead ? 'رب الأسرة' : 'ابن')) === r ? 'selected' : ''}>${r}</option>`).join("")}
           </select>
@@ -1261,18 +1264,18 @@
       </div>
       <div class="grid grid-3 mt-2">
         <div class="form-group">
-          <label>الجنس</label>
+          <label>الجنس *</label>
           <select data-f="gender" ${isHead ? 'disabled' : ''}>
             <option value="ذكر" ${(m.gender || 'ذكر') === 'ذكر' ? 'selected' : ''}>ذكر</option>
             <option value="أنثى" ${m.gender === 'أنثى' ? 'selected' : ''}>أنثى</option>
           </select>
         </div>
         <div class="form-group">
-          <label>تاريخ الميلاد</label>
+          <label>تاريخ الميلاد *</label>
           <input type="date" data-f="dob" value="${escapeHtml(m.dob || '')}" ${isHead ? 'readonly' : ''} onchange="updateRowAge(this)" />
         </div>
         <div class="form-group">
-          <label>الحالة الصحية / الخاصة</label>
+          <label>الحالة الصحية / الخاصة *</label>
           <select data-f="health">
             ${HEALTH_OPTIONS.map(h => `<option value="${h}" ${(m.health || 'سليم') === h ? 'selected' : ''}>${h}</option>`).join("")}
           </select>
@@ -1388,7 +1391,8 @@
       });
     });
 
-    const totalCount = Math.max(Number(document.getElementById(`${prefix}_totalCount`).value || members.length), members.length);
+    const enteredTotalCount = Number(document.getElementById(`${prefix}_totalCount`).value || 0);
+    const totalCount = enteredTotalCount > 0 ? enteredTotalCount : members.length;
 
     const famObj = {
       headName,
@@ -1415,6 +1419,16 @@
     return famObj;
   }
 
+  window.onTotalCountChanged = function(prefix) {
+    const val = Number(document.getElementById(`${prefix}_totalCount`).value || 0);
+    const currentRows = document.querySelectorAll(`#${prefix}_membersList [data-member-row]`).length;
+    if (val >= 1 && val <= 30 && val > currentRows) {
+      adjustMemberRows(prefix);
+    } else {
+      checkCountMatch(prefix);
+    }
+  };
+
   function findInternalDuplicateId(members) {
     const seen = new Set();
     for (const m of members) {
@@ -1424,6 +1438,77 @@
       seen.add(id);
     }
     return null;
+  }
+
+  function validateFamily100Percent(data) {
+    const errors = [];
+
+    // 1. Head of household validation
+    if (!data.headName || data.headName.split(/\s+/).filter(Boolean).length < 3) {
+      errors.push("• يجب كتابة اسم رب الأسرة كاملاً (ثلاثي أو رباعي على الأقل).");
+    }
+    if (!data.headId || data.headId.length !== 9) {
+      errors.push("• رقم هوية رب الأسرة يجب أن يتكون من 9 أرقام صحيحة.");
+    }
+    if (!data.headGender || (data.headGender !== "ذكر" && data.headGender !== "أنثى")) {
+      errors.push("• يجب تحديد جنس رب الأسرة.");
+    }
+    if (!data.headDob) {
+      errors.push("• يجب إدخال تاريخ ميلاد رب الأسرة.");
+    } else if (new Date(data.headDob) > new Date()) {
+      errors.push("• تاريخ ميلاد رب الأسرة لا يمكن أن يكون في المستقبل.");
+    }
+    if (!data.phone || data.phone.length < 9) {
+      errors.push("• يجب إدخال رقم الجوال الأساسي بشكل صحيح.");
+    }
+    if (data.housingType === "بيت" && !data.houseOwnership) {
+      errors.push("• يجب تحديد ملكية البيت (ملك أو مستأجر).");
+    }
+
+    // 2. Exact count match check (no missing members allowed!)
+    const declaredCount = Number(data.totalCount || 0);
+    const actualMembers = Array.isArray(data.members) ? data.members : [];
+    if (declaredCount < 1) {
+      errors.push("• يجب تحديد إجمالي عدد أفراد الأسرة (1 على الأقل).");
+    }
+    if (actualMembers.length !== declaredCount) {
+      errors.push(`• عدم تطابق العدد: إجمالي عدد أفراد الأسرة المدخل هو (${declaredCount}) بينما عدد الأفراد المسجلين بالتفصيل هو (${actualMembers.length}) فقط! يجب تسجيل جميع الـ (${declaredCount}) أفراد بالكامل قبل إرسال الطلب.`);
+    }
+
+    // 3. Every single member must be 100% complete
+    actualMembers.forEach((m, idx) => {
+      const num = idx + 1;
+      const label = idx === 0 ? "رب الأسرة (فرد #1)" : `الفرد #${num}`;
+      const missing = [];
+      if (!m.name || m.name.trim().split(/\s+/).filter(Boolean).length < 3) {
+        missing.push("الاسم الكامل (ثلاثي/رباعي)");
+      }
+      if (!m.id || cleanId(m.id).length !== 9) {
+        missing.push("رقم الهوية (9 أرقام)");
+      }
+      if (!m.relation) {
+        missing.push("صلة القرابة");
+      }
+      if (!m.gender || (m.gender !== "ذكر" && m.gender !== "أنثى")) {
+        missing.push("الجنس");
+      }
+      if (!m.dob) {
+        missing.push("تاريخ الميلاد");
+      } else if (new Date(m.dob) > new Date()) {
+        missing.push("تاريخ ميلاد صحيح (ليس في المستقبل)");
+      }
+      if (missing.length > 0) {
+        errors.push(`• بيانات <strong>${label}</strong> ناقصة: يجب إكمال (${missing.join("، ")}).`);
+      }
+    });
+
+    // 4. Internal duplicate ID check
+    const dupInside = findInternalDuplicateId(actualMembers);
+    if (dupInside) {
+      errors.push(`• رقم الهوية <strong>${escapeHtml(dupInside)}</strong> مكرر أكثر من مرة داخل نفس الأسرة.`);
+    }
+
+    return errors;
   }
 
   window.handleProofUpload = function(event, key) {
@@ -1663,6 +1748,10 @@
     const submitBtn = document.getElementById("btnSendEditReq");
     reqBanner.innerHTML = "";
     coolBanner.innerHTML = "";
+    const initialErrors = validateFamily100Percent(fam);
+    if (initialErrors.length > 0) {
+      reqBanner.innerHTML = `<div class="alert alert-warn"><strong>⚠️ ملف أسرتك غير مكتمل حالياً:</strong> العدد المسجل (${fam.totalCount || 1}) بينما الأفراد المفصّلون بالتواريخ والهويات (${(fam.members||[]).filter(m => m.dob && cleanId(m.id).length === 9).length}). يرجى إكمال بيانات جميع أفراد الأسرة بالكامل أدناه ثم إرسال الطلب لاعتماده.</div>`;
+    }
     submitBtn.disabled = false;
     submitBtn.textContent = "إرسال طلب التعديل لمدير المخيم";
 
@@ -1701,11 +1790,13 @@
   window.submitResidentEditRequest = async function() {
     hideBox("resEditErrorBox");
     const data = collectFamilyForm("res");
-    if (!data.headName || !data.phone) return toast("يرجى تعبئة الاسم ورقم الجوال");
-
-    const dupInside = findInternalDuplicateId(data.members);
-    if (dupInside) {
-      showBox("resEditErrorBox", `⛔ رقم الهوية <strong>${escapeHtml(dupInside)}</strong> مكرر مرتين داخل نفس أسرتك. يرجى التصحيح أولاً.`);
+    const valErrors = validateFamily100Percent(data);
+    if (valErrors.length > 0) {
+      showBox(
+        "resEditErrorBox",
+        `<strong>⛔ لا يمكن إرسال الطلب — يجب إدخال عدد الأفراد الصحيح وبيانات جميع أفراد الأسرة كاملة 100%:</strong><br><div style="margin-top:6px;line-height:1.8;">${valErrors.join("<br>")}</div>`
+      );
+      toast("بيانات الأسرة غير مكتملة 100% — راجع التنبيه الأحمر");
       return;
     }
 
@@ -1745,13 +1836,13 @@
   window.submitNewFamily = async function() {
     hideBox("regErrorBox");
     const data = collectFamilyForm("reg");
-    if (!data.headName || data.headId.length < 7 || !data.phone) {
-      return toast("الرجاء إدخال اسم رب الأسرة رباعي ورقم الهوية الصحيح ورقم الجوال");
-    }
-
-    const dupInside = findInternalDuplicateId(data.members);
-    if (dupInside) {
-      showBox("regErrorBox", `⛔ رقم الهوية <strong>${escapeHtml(dupInside)}</strong> مكرر أكثر من مرة داخل النموذج نفسه. يرجى التأكد من أرقام هويات أفراد الأسرة.`);
+    const valErrors = validateFamily100Percent(data);
+    if (valErrors.length > 0) {
+      showBox(
+        "regErrorBox",
+        `<strong>⛔ لا يمكن إرسال طلب التسجيل — يجب إدخال عدد الأفراد الصحيح وبيانات جميع أفراد الأسرة كاملة 100%:</strong><br><div style="margin-top:6px;line-height:1.8;">${valErrors.join("<br>")}</div>`
+      );
+      toast("بيانات الأسرة غير مكتملة 100% — راجع التنبيه الأحمر");
       return;
     }
 
@@ -2007,6 +2098,7 @@
       const nd = r.newData || {};
       const od = r.oldData || null;
       const dups = r.status === "pending" ? findDuplicateIds(nd, r.type === "edit" ? r.headId : null) : [];
+      const completenessErrors = r.status === "pending" ? validateFamily100Percent(nd) : [];
       const statusBadge = r.status === "pending"
         ? `<span class="badge badge-amber">قيد المراجعة</span>`
         : r.status === "approved" ? `<span class="badge badge-green">معتمد</span>` : `<span class="badge badge-red">مرفوض</span>`;
@@ -2019,6 +2111,7 @@
           </div>
           <div class="text-muted mb-2">التاريخ: ${new Date(r.createdAt).toLocaleString('ar-EG')} ${r.note ? ' | ملاحظة: ' + escapeHtml(r.note) : ''}</div>
           ${dups.length ? `<div class="alert alert-danger"><strong>⚠️ تنبيه تكرار هويات:</strong><br>${dups.map(escapeHtml).join("<br>")}</div>` : ''}
+          ${completenessErrors.length ? `<div class="alert alert-danger"><strong>⚠️ تنبيه نقص في البيانات (غير مكتمل 100%):</strong><br>${completenessErrors.join("<br>")}</div>` : `<div class="alert alert-success" style="padding:7px 10px;">✔ بيانات جميع الأفراد (${(nd.members||[]).length} من ${nd.totalCount || (nd.members||[]).length}) مكتملة 100%</div>`}
           <div class="grid grid-2" style="font-size:13px;">
             <div>
               <strong>البيانات الجديدة المقترحة:</strong><br>
