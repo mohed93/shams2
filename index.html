@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بوابة مخيم شمس 2 للإيواء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #f0fdfa;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warn-bg: #fffbeb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(255,255,255,0.18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800;
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .brand p { margin: 0; font-size: 12px; opacity: 0.9; }
+    .status-pill {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.2); color: #fff;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; }
+    .dot.err { background: #f87171; }
+    .dot.loading { background: #fbbf24; }
+
+    .container { max-width: 1120px; margin: 16px auto; padding: 0 12px; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+    }
+    .card-title {
+      margin: 0 0 12px 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 768px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .grid-2-mobile { grid-template-columns: repeat(2, 1fr) !important; }
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 13px; font-weight: 700; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+    }
+    input[readonly] { background: #f8fafc; color: #475569; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warn { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--primary); color: var(--primary); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+      margin-bottom: 14px; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      white-space: nowrap;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: #475569;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 9px;
+      border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-gray { background: #e2e8f0; color: #334155; }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+    .alert-info { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+    .alert-warn { background: var(--warn-bg); border-color: #fde68a; color: #92400e; }
+    .alert-danger { background: var(--danger-bg); border-color: #fecaca; color: #991b1b; }
+    .alert-success { background: var(--success-bg); border-color: #bbf7d0; color: #166534; }
+
+    .stat-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 24px; font-weight: 800; color: var(--primary-dark); }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .member-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .member-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #cbd5e1;
+      font-weight: 800; font-size: 14px; color: var(--primary-dark);
+    }
+
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+    th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 800; color: #334155; position: sticky; top: 0; }
+    tr:hover td { background: #f8fafc; }
+
+    .check-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .check-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 11px; border-radius: 9px;
+      border: 1.5px solid #cbd5e1; background: #fff;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .check-chip input { width: auto; margin: 0; }
+
+    .hidden { display: none !important; }
+    .text-muted { color: var(--muted); font-size: 12px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .flex-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; padding: 14px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 16px; width: 100%; max-width: 720px;
+      max-height: 90vh; overflow-y: auto; padding: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 11px 18px;
+      border-radius: 10px; font-size: 13px; font-weight: 700;
+      z-index: 200; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      max-width: 92vw; text-align: center;
+    }
+    .proof-thumb { max-width: 100%; max-height: 220px; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; cursor: pointer; }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #f0fdfa, #ecfeff);
+      border: 1px solid #99f6e4;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .progress-bar {
+      width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 8px;
+    }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.2s; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">☀</div>
+      <div>
+        <h1>مخيم شمس 2 للإيواء</h1>
+        <p>الزوايدة - المحافظة الوسطى | بوابة البيانات والتحديث الإلكتروني</p>
+      </div>
+    </div>
+    <div class="flex-row">
+      <span id="connStatus" class="status-pill"><span class="dot loading"></span> جاري الاتصال...</span>
+      <button id="btnLogout" class="btn btn-sm btn-secondary hidden" onclick="logout()">تسجيل الخروج</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="globalError" class="alert alert-danger hidden"></div>
+
+  <!-- ================= AUTH / LANDING VIEW ================= -->
+  <div id="viewAuth">
+    <div class="hero-banner">
+      <strong>إدارة مخيم شمس 2:</strong> أ. زهير محمد طلب يحيى |
+      <strong>تواصل:</strong> 0598037074 - 0598789216<br>
+      <span class="text-muted">العنوان: المحافظة الوسطى / الزوايدة / شارع الشاليهات / بالقرب من مسجد أم المساكين / مقابل مصلى خالد بن الوليد</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="authTabLogin" onclick="switchAuthTab('login')">دخول المستفيدين</button>
+      <button class="tab-btn" id="authTabRegister" onclick="switchAuthTab('register')">تسجيل أسرة جديدة</button>
+      <button class="tab-btn" id="authTabAdmin" onclick="switchAuthTab('admin')">لوحة تحكم المدير</button>
+    </div>
+
+    <!-- Resident Login -->
+    <div id="panelLogin" class="card">
+      <h2 class="card-title">تسجيل دخول رب الأسرة</h2>
+      <div class="alert alert-info">
+        أدخل <strong>رقم الهوية</strong> وكلمة المرور. كلمة المرور الافتراضية عند أول دخول هي <strong>1234</strong>، وسيُطلب منك تغييرها فوراً لحماية بيانات أسرتك.
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label>رقم هوية رب الأسرة</label>
+          <input type="tel" id="loginId" placeholder="مثال: 900963257" inputmode="numeric" />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPass" placeholder="الافتراضية: 1234" />
+        </div>
+      </div>
+      <div class="mt-3">
+        <button class="btn btn-primary btn-block" id="btnResidentLogin" onclick="residentLogin()">دخول إلى ملف الأسرة</button>
+      </div>
+    </div>
+
+    <!-- New Family Registration -->
+    <div id="panelRegister" class="card hidden">
+      <h2 class="card-title">تسجيل أسرة جديدة في مخيم شمس 2</h2>
+      <div class="alert alert-warn">
+        هذا النموذج للأسر غير المسجلة مسبقاً في قاعدة بيانات المخيم. سيتم إرسال طلبك مباشرة لمدير المخيم للمراجعة والاعتماد.
+      </div>
+      <div id="regFormContainer"></div>
+      <div class="mt-3">
+        <button class="btn btn-primary btn-block" id="btnSubmitNewFamily" onclick="submitNewFamily()">إرسال طلب التسجيل للاعتماد</button>
+      </div>
+    </div>
+
+    <!-- Admin Login -->
+    <div id="panelAdminLogin" class="card hidden">
+      <h2 class="card-title">دخول مدير المخيم</h2>
+      <div class="form-group">
+        <label>كلمة مرور الإدارة</label>
+        <input type="password" id="adminPassInput" placeholder="أدخل كلمة مرور المدير" />
+      </div>
+      <div class="mt-3">
+        <button class="btn btn-primary btn-block" onclick="adminLogin()">دخول لوحة التحكم</button>
+      </div>
+      <p class="text-muted mt-2">كلمة المرور الافتراضية للمدير: <code>admin2026</code> (يمكنك تغييرها من تبويب الإعدادات فور الدخول).</p>
+    </div>
+  </div>
+
+  <!-- ================= FORCE PASSWORD CHANGE VIEW ================= -->
+  <div id="viewForcePass" class="card hidden">
+    <h2 class="card-title">تغيير كلمة المرور الافتراضية (إجباري)</h2>
+    <div class="alert alert-warn">
+      مرحباً <strong id="forcePassName"></strong>، لحماية خصوصية بيانات أسرتك يرجى تعيين كلمة مرور جديدة خاصة بك مكونة من <strong>4 إلى 6 خانات</strong> (أرقام أو أحرف) وتجنب استخدام 1234.
+    </div>
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label>كلمة المرور الجديدة (4 إلى 6 خانات)</label>
+        <input type="password" id="newPass1" maxlength="6" placeholder="مثال: 4829" />
+      </div>
+      <div class="form-group">
+        <label>تأكيد كلمة المرور الجديدة</label>
+        <input type="password" id="newPass2" maxlength="6" placeholder="أعد كتابة كلمة المرور" />
+      </div>
+    </div>
+    <div class="mt-3">
+      <button class="btn btn-primary btn-block" onclick="saveForcedPassword()">حفظ كلمة المرور والمتابعة</button>
+    </div>
+  </div>
+
+  <!-- ================= RESIDENT PORTAL VIEW ================= -->
+  <div id="viewResident" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>ملف أسرة: <span id="resHeadName"></span></span>
+        <span class="badge badge-blue" id="resHeadIdBadge"></span>
+      </div>
+      <div id="resRequestBanner"></div>
+      <div id="resCooldownBanner"></div>
+      <div class="grid grid-4 grid-2-mobile">
+        <div class="stat-box"><div class="stat-num" id="resStatCount">0</div><div class="stat-label">إجمالي الأفراد</div></div>
+        <div class="stat-box"><div class="stat-num" id="resStatHousing">-</div><div class="stat-label">نوع السكن</div></div>
+        <div class="stat-box"><div class="stat-num" id="resStatStatus">-</div><div class="stat-label">الحالة الاجتماعية</div></div>
+        <div class="stat-box"><div class="stat-num" id="resStatPhone">-</div><div class="stat-label">رقم الجوال</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>تحديث بيانات الأسرة والأفراد</span>
+        <button class="btn btn-sm btn-outline" onclick="openChangeMyPassModal()">تغيير كلمة المرور</button>
+      </div>
+      <div id="resFormContainer"></div>
+
+      <div class="card" style="background:#f8fafc; margin-top:12px;">
+        <div class="form-group">
+          <label>إرفاق صورة إثبات (اختياري - مثلاً ورقة مولود جديد أو هوية)</label>
+          <input type="file" id="resProofFile" accept="image/*" onchange="handleProofUpload(event, 'res')" />
+          <div id="resProofPreview"></div>
+        </div>
+        <div class="form-group mt-2">
+          <label>ملاحظة لمدير المخيم حول التعديل (اختياري)</label>
+          <input type="text" id="resEditNote" placeholder="مثال: إضافة مولود جديد وتحديث رقم الجوال" />
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <button class="btn btn-primary btn-block" id="btnSendEditReq" onclick="submitResidentEditRequest()">إرسال طلب التعديل لمدير المخيم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN DASHBOARD VIEW ================= -->
+  <div id="viewAdmin" class="hidden">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchAdminTab('stats', this)">الإحصائيات</button>
+      <button class="tab-btn" onclick="switchAdminTab('requests', this)">الطلبات <span id="reqCountBadge" class="badge badge-red">0</span></button>
+      <button class="tab-btn" onclick="switchAdminTab('families', this)">إدارة الأسر</button>
+      <button class="tab-btn" onclick="switchAdminTab('export', this)">الفلترة واستخراج الكشوفات</button>
+      <button class="tab-btn" onclick="switchAdminTab('aid', this)">سجل التوزيعات</button>
+      <button class="tab-btn" onclick="switchAdminTab('settings', this)">استيراد الإكسل والإعدادات</button>
+    </div>
+
+    <!-- Admin Tab: Stats -->
+    <div id="admTab_stats">
+      <div class="grid grid-4 grid-2-mobile mb-2" id="admStatsCards"></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3 class="card-title">توزيع الفئات العمرية والجنس</h3>
+          <div id="admAgeBreakdown"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">السكن والحالات الاجتماعية والخاصة</h3>
+          <div id="admSpecialBreakdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Tab: Requests -->
+    <div id="admTab_requests" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>طلبات التعديل والتسجيل الجديد</span>
+          <div class="flex-row">
+            <select id="reqFilterStatus" style="width:auto;" onchange="renderAdminRequests()">
+              <option value="pending">قيد المراجعة</option>
+              <option value="approved">تم الاعتماد</option>
+              <option value="rejected">مرفوضة</option>
+              <option value="all">الكل</option>
+            </select>
+            <button class="btn btn-sm btn-secondary" onclick="refreshAllAdminData()">تحديث</button>
+          </div>
+        </div>
+        <div id="admRequestsList"></div>
+      </div>
+    </div>
+
+    <!-- Admin Tab: Families -->
+    <div id="admTab_families" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>قاعدة بيانات الأسر (<span id="famTableTotal">0</span>)</span>
+          <button class="btn btn-sm btn-primary" onclick="openAdminEditFamilyModal(null)">+ إضافة أسرة مباشرة</button>
+        </div>
+        <div class="grid grid-2 mb-2">
+          <input type="text" id="famSearchInput" placeholder="بحث بالاسم، رقم الهوية، الجوال، أو الخيمة..." oninput="renderAdminFamiliesTable()" />
+          <select id="famQuickFilter" onchange="renderAdminFamiliesTable()">
+            <option value="all">عرض جميع الأسر</option>
+            <option value="tent">سكن: خيمة</option>
+            <option value="house_owned">سكن: بيت ملك</option>
+            <option value="house_rented">سكن: بيت مستأجر</option>
+            <option value="widow_abandoned">أرامل ومهجورات</option>
+            <option value="never_married">لم يسبق لها الزواج</option>
+            <option value="female_headed">تعيلها امرأة</option>
+            <option value="disability">ذوي إعاقة</option>
+            <option value="chronic">أمراض مزمنة</option>
+            <option value="pregnant">حامل / مرضع</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>اسم رب الأسرة</th>
+                <th>الهوية</th>
+                <th>الجوال</th>
+                <th>الأفراد</th>
+                <th>السكن</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="admFamiliesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Tab: Smart Filter & Export -->
+    <div id="admTab_export" class="hidden">
+      <div class="card">
+        <h3 class="card-title">الفلترة الذكية واستخراج الكشوفات المخصصة (Excel)</h3>
+        <div class="grid grid-3">
+          <div class="form-group">
+            <label>نوع الكشف المطلوب</label>
+            <select id="expMode" onchange="updateExportUI()">
+              <option value="individuals">كشف أفراد (مثلاً: أطفال من سن 5 إلى 10)</option>
+              <option value="families">كشف أسر (رب الأسرة ومعلومات العائلة)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>استبعاد من استلم مساعدة سابقة</label>
+            <select id="expExcludeAid"><option value="">بدون استبعاد</option></select>
+          </div>
+          <div class="form-group">
+            <label>الحالة الاجتماعية لرب الأسرة</label>
+            <select id="expSocial">
+              <option value="">الكل</option>
+              <option value="أرامل ومهجورات">أرامل ومهجورات (مجمّع)</option>
+              <option value="أرمل / أرملة">أرمل / أرملة</option>
+              <option value="مهجورة">مهجورة</option>
+              <option value="لم يسبق لها الزواج">لم يسبق لها الزواج</option>
+              <option value="مطلق / مطلقة">مطلق / مطلقة</option>
+              <option value="متزوج / متزوجة">متزوج / متزوجة</option>
+              <option value="متعدد الزوجات">متعدد الزوجات</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-4 mt-2">
+          <div class="form-group">
+            <label>نوع السكن</label>
+            <select id="expHousing">
+              <option value="">الكل</option>
+              <option value="خيمة">خيمة</option>
+              <option value="بيت">بيت (ملك ومستأجر)</option>
+              <option value="بيت-ملك">بيت ملك</option>
+              <option value="بيت-مستأجر">بيت مستأجر</option>
+            </select>
+          </div>
+          <div class="form-group exp-ind-only">
+            <label>العمر من (بالسنوات)</label>
+            <input type="number" id="expAgeMin" min="0" max="120" placeholder="مثلاً: 5" />
+          </div>
+          <div class="form-group exp-ind-only">
+            <label>العمر إلى (بالسنوات)</label>
+            <input type="number" id="expAgeMax" min="0" max="120" placeholder="مثلاً: 10" />
+          </div>
+          <div class="form-group exp-ind-only">
+            <label>جنس الفرد</label>
+            <select id="expGender">
+              <option value="">الكل (ذكر وأنثى)</option>
+              <option value="ذكر">ذكر</option>
+              <option value="أنثى">أنثى</option>
+            </select>
+          </div>
+          <div class="form-group exp-fam-only hidden">
+            <label>عدد الأفراد من</label>
+            <input type="number" id="expSizeMin" min="1" placeholder="مثلاً: 5" />
+          </div>
+          <div class="form-group exp-fam-only hidden">
+            <label>عدد الأفراد إلى</label>
+            <input type="number" id="expSizeMax" min="1" placeholder="مثلاً: 12" />
+          </div>
+          <div class="form-group">
+            <label>فئة خاصة</label>
+            <select id="expSpecial">
+              <option value="">الكل</option>
+              <option value="disability">ذوي إعاقة</option>
+              <option value="chronic">أمراض مزمنة</option>
+              <option value="pregnant">حامل أو مرضع</option>
+              <option value="orphan">أيتام</option>
+              <option value="femaleHeaded">أسرة تعيلها امرأة</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <label>اختر الأعمدة التي تريد استخراجها في ملف الإكسل:</label>
+          <div id="expColumnsBox" class="check-grid mt-2"></div>
+        </div>
+
+        <div class="flex-row mt-3">
+          <button class="btn btn-primary" onclick="runFilterPreview()">عرض النتائج</button>
+          <button class="btn btn-success" onclick="exportFilteredToExcel()">تحميل كشف Excel (.xlsx)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">معاينة النتائج (<span id="expResultCount">0</span>)</h3>
+        <div class="table-wrap">
+          <table id="expPreviewTable">
+            <thead><tr id="expPreviewHead"></tr></thead>
+            <tbody id="expPreviewBody"><tr><td class="text-muted">اضغط "عرض النتائج" لمعاينة الكشف قبل التصدير</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Tab: Aid Distribution -->
+    <div id="admTab_aid" class="hidden">
+      <div class="card">
+        <h3 class="card-title">إضافة حملة توزيع مساعدات جديدة</h3>
+        <div class="grid grid-3">
+          <div class="form-group">
+            <label>اسم المساعدة / الحملة</label>
+            <input type="text" id="aidTitle" placeholder="مثال: طرود غذائية - دفعة ديسمبر" />
+          </div>
+          <div class="form-group">
+            <label>تاريخ التوزيع</label>
+            <input type="date" id="aidDate" />
+          </div>
+          <div class="form-group">
+            <label>الجهة المانحة / ملاحظات</label>
+            <input type="text" id="aidDonor" placeholder="مثال: مؤسسة كذا" />
+          </div>
+        </div>
+        <button class="btn btn-primary mt-2" onclick="createAidCampaign()">إنشاء الحملة</button>
+      </div>
+      <div class="card">
+        <h3 class="card-title">سجل الحملات وتوثيق الاستلام</h3>
+        <div id="aidCampaignsList"></div>
+      </div>
+    </div>
+
+    <!-- Admin Tab: Import Excel & Settings -->
+    <div id="admTab_settings" class="hidden">
+      <div class="card">
+        <h3 class="card-title">استيراد ملف إكسل المخيم (مخيم شمس 2 كامل.xlsx) إلى السحابة</h3>
+        <div class="alert alert-info">
+          يدعم النظام ملف <strong>مخيم شمس 2 كامل.xlsx</strong> تلقائياً (ورقة ترشيحات BLDA بصفَّي العناوين المدمجين) كما يدعم أي ملف إكسل قياسي. يتم حفظ جميع الأسر مباشرة في سحابة Firebase مع منع التكرار.
+        </div>
+        <div class="form-group">
+          <label>اختر ملف الإكسل (.xlsx أو .xls)</label>
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" />
+        </div>
+        <div class="flex-row mt-2">
+          <button class="btn btn-primary" id="btnImportExcel" onclick="importCampExcel()">رفع وحفظ البيانات في Firebase</button>
+          <button class="btn btn-outline" onclick="seedDemoFamilies()">إضافة 4 أسر تجريبية للاختبار</button>
+        </div>
+        <div id="importProgressWrap" class="hidden mt-2">
+          <div id="importProgressText" class="text-muted"></div>
+          <div class="progress-bar"><div id="importProgressFill" class="progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3 class="card-title">النسخ الاحتياطي الشامل</h3>
+          <p class="text-muted">يُنصح بأخذ نسخة احتياطية أسبوعية على جهازك كإجراء أمان إضافي.</p>
+          <div class="flex-row">
+            <button class="btn btn-success" onclick="exportFullCampExcel()">تحميل كل الأسر (Excel)</button>
+            <button class="btn btn-secondary" onclick="downloadJsonBackup()">نسخة احتياطية (JSON)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">تغيير كلمة مرور المدير</h3>
+          <div class="form-group">
+            <label>كلمة المرور الجديدة للإدارة</label>
+            <input type="password" id="newAdminPass" placeholder="اكتب كلمة مرور قوية" />
+          </div>
+          <button class="btn btn-warn mt-2" onclick="changeAdminPassword()">حفظ كلمة مرور المدير</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Generic Modal -->
+<div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="card-title">
+      <span id="modalTitle"></span>
+      <button class="btn btn-sm btn-secondary" onclick="closeModal()">إغلاق ✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import {
+    getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, where, orderBy
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCCjn0y3cvDs1p3ojVL7N3PBfM6bi1UyAw",
+    authDomain: "shams2-camp.firebaseapp.com",
+    projectId: "shams2-camp",
+    storageBucket: "shams2-camp.firebasestorage.app",
+    messagingSenderId: "120243126878",
+    appId: "1:120243126878:web:35bc5ffa80c757c0c86acf",
+    measurementId: "G-510YLBKS3T"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // ================= STATE =================
+  const SOCIAL_OPTIONS = [
+    "متزوج / متزوجة",
+    "متعدد الزوجات",
+    "أرمل / أرملة",
+    "مطلق / مطلقة",
+    "مهجورة",
+    "لم يسبق لها الزواج"
+  ];
+  const RELATION_OPTIONS = ["رب الأسرة", "زوجة", "زوج", "زوجة ثانية", "ابن", "ابنة", "أب", "أم", "أخرى"];
+  const HEALTH_OPTIONS = ["سليم", "ذوي إعاقة", "مرض مزمن", "حامل / مرضع", "يتيم"];
+
+  let state = {
+    role: null, // 'resident' | 'admin'
+    currentFamily: null,
+    adminFamilies: [],
+    adminRequests: [],
+    adminDistributions: [],
+    adminPassword: null,
+    proofImages: { res: "", reg: "" },
+    lastExportRows: [],
+    lastExportCols: []
+  };
+
+  // ================= HELPERS =================
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3400);
+  }
+
+  function showGlobalError(msg) {
+    const el = document.getElementById("globalError");
+    if (!msg) { el.classList.add("hidden"); return; }
+    el.innerHTML = msg;
+    el.classList.remove("hidden");
+  }
+
+  function cleanId(v) {
+    return String(v ?? "").replace(/\.0$/, "").replace(/[^\d]/g, "").trim();
+  }
+
+  function cleanPhone(v) {
+    let s = String(v ?? "").replace(/\.0$/, "").replace(/[^\d]/g, "").trim();
+    if (s.length === 9 && s.startsWith("5")) s = "0" + s;
+    return s;
+  }
+
+  function calcAgeObj(dob) {
+    if (!dob) return { years: null, text: "غير محدد" };
+    const birth = new Date(dob);
+    if (isNaN(birth.getTime())) return { years: null, text: "غير محدد" };
+    const now = new Date();
+    let years = now.getFullYear() - birth.getFullYear();
+    let months = now.getMonth() - birth.getMonth();
+    if (now.getDate() < birth.getDate()) months--;
+    if (months < 0) { years--; months += 12; }
+    if (years < 0) return { years: 0, text: "تاريخ غير صالح" };
+    if (years === 0) return { years: 0, text: `${months} شهر` };
+    if (years < 3 && months > 0) return { years, text: `${years} سنة و ${months} شهر` };
+    return { years, text: `${years} سنة` };
+  }
+
+  function normalizeSocial(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "متزوج / متزوجة";
+    if (s.includes("مهجور")) return "مهجورة";
+    if (s.includes("لم يسبق") || s.includes("عزب") || s.includes("أعزب") || s.includes("اعزب")) return "لم يسبق لها الزواج";
+    if (s.includes("ارمل") || s.includes("أرمل")) return "أرمل / أرملة";
+    if (s.includes("مطلق")) return "مطلق / مطلقة";
+    if (s.includes("متعدد")) return "متعدد الزوجات";
+    return "متزوج / متزوجة";
+  }
+
+  function normalizeGender(raw) {
+    const s = String(raw || "").trim();
+    if (s.includes("انث") || s.includes("أنث")) return "أنثى";
+    return "ذكر";
+  }
+
+  function housingLabel(fam) {
+    if (fam.housingType === "بيت") {
+      return `بيت (${fam.houseOwnership || "غير محدد"})`;
+    }
+    return "خيمة";
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function openModal(title, html) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalBody").innerHTML = html;
+    document.getElementById("modalBackdrop").classList.remove("hidden");
+  }
+  window.closeModal = function() {
+    document.getElementById("modalBackdrop").classList.add("hidden");
+  };
+
+  // ================= CONNECTION CHECK =================
+  async function initApp() {
+    const pill = document.getElementById("connStatus");
+    try {
+      const cfgRef = doc(db, "settings", "config");
+      const snap = await getDoc(cfgRef);
+      if (snap.exists() && snap.data().adminPassword) {
+        state.adminPassword = snap.data().adminPassword;
+      } else {
+        state.adminPassword = "admin2026";
+        try { await setDoc(cfgRef, { adminPassword: "admin2026", campName: "مخيم شمس 2" }, { merge: true }); } catch (_) {}
+      }
+      pill.innerHTML = `<span class="dot"></span> متصل بـ Firebase`;
+      showGlobalError("");
+    } catch (err) {
+      console.error(err);
+      pill.innerHTML = `<span class="dot err"></span> خطأ في الاتصال`;
+      showGlobalError(`تعذر الاتصال بقاعدة بيانات Firebase. تأكد من تفعيل <strong>Firestore Database</strong> ونشر قواعد الأمان (Rules). تفاصيل: ${escapeHtml(err.message)}`);
+    }
+    renderFamilyForm("regFormContainer", createEmptyFamily(), "reg");
+    document.getElementById("aidDate").value = new Date().toISOString().slice(0, 10);
+  }
+
+  // ================= FAMILY FORM BUILDER (SHARED: REG / RESIDENT / ADMIN) =================
+  function createEmptyFamily() {
+    return {
+      headId: "",
+      headName: "",
+      headGender: "ذكر",
+      headDob: "",
+      socialStatus: "متزوج / متزوجة",
+      phone: "",
+      altPhone: "",
+      housingType: "خيمة",
+      houseOwnership: "ملك",
+      tentNumber: "",
+      originalAddress: "",
+      governorate: "شمال غزة",
+      currentAddress: "محافظة الوسطى / الزوايدة / شارع الشاليهات / مخيم شمس 2",
+      femaleHeaded: false,
+      hasDisability: false,
+      hasChronic: false,
+      hasPregnantNursing: false,
+      hasOrphans: false,
+      totalCount: 1,
+      members: [
+        { name: "", id: "", relation: "رب الأسرة", gender: "ذكر", dob: "", health: "سليم" }
+      ]
+    };
+  }
+
+  function renderFamilyForm(containerId, fam, prefix) {
+    const members = Array.isArray(fam.members) && fam.members.length
+      ? JSON.parse(JSON.stringify(fam.members))
+      : [{ name: fam.headName || "", id: fam.headId || "", relation: "رب الأسرة", gender: fam.headGender || "ذكر", dob: fam.headDob || "", health: "سليم" }];
+    const totalCount = Math.max(Number(fam.totalCount || members.length || 1), 1);
+
+    const html = `
+      <div class="grid grid-3">
+        <div class="form-group">
+          <label>اسم رب الأسرة رباعي *</label>
+          <input type="text" id="${prefix}_headName" value="${escapeHtml(fam.headName)}" oninput="syncHeadMember('${prefix}')" placeholder="الاسم الرباعي الكامل" />
+        </div>
+        <div class="form-group">
+          <label>رقم هوية رب الأسرة *</label>
+          <input type="tel" id="${prefix}_headId" value="${escapeHtml(fam.headId)}" ${prefix === 'res' ? 'readonly' : ''} oninput="syncHeadMember('${prefix}')" placeholder="9 أرقام" inputmode="numeric" />
+        </div>
+        <div class="form-group">
+          <label>جنس رب الأسرة *</label>
+          <select id="${prefix}_headGender" onchange="syncHeadMember('${prefix}')">
+            <option value="ذكر" ${fam.headGender === 'ذكر' ? 'selected' : ''}>ذكر</option>
+            <option value="أنثى" ${fam.headGender === 'أنثى' ? 'selected' : ''}>أنثى</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-3 mt-2">
+        <div class="form-group">
+          <label>تاريخ ميلاد رب الأسرة</label>
+          <input type="date" id="${prefix}_headDob" value="${escapeHtml(fam.headDob || '')}" onchange="syncHeadMember('${prefix}')" />
+        </div>
+        <div class="form-group">
+          <label>الحالة الاجتماعية *</label>
+          <select id="${prefix}_socialStatus">
+            ${SOCIAL_OPTIONS.map(o => `<option value="${o}" ${fam.socialStatus === o ? 'selected' : ''}>${o}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>رقم الجوال الأساسي *</label>
+          <input type="tel" id="${prefix}_phone" value="${escapeHtml(fam.phone || '')}" placeholder="059xxxxxxx" inputmode="numeric" />
+        </div>
+      </div>
+
+      <div class="grid grid-3 mt-2">
+        <div class="form-group">
+          <label>رقم الجوال البديل</label>
+          <input type="tel" id="${prefix}_altPhone" value="${escapeHtml(fam.altPhone || '')}" placeholder="059xxxxxxx" inputmode="numeric" />
+        </div>
+        <div class="form-group">
+          <label>نوع السكن *</label>
+          <select id="${prefix}_housingType" onchange="toggleHouseOwnership('${prefix}')">
+            <option value="خيمة" ${fam.housingType !== 'بيت' ? 'selected' : ''}>خيمة</option>
+            <option value="بيت" ${fam.housingType === 'بيت' ? 'selected' : ''}>بيت</option>
+          </select>
+        </div>
+        <div class="form-group ${fam.housingType === 'بيت' ? '' : 'hidden'}" id="${prefix}_ownershipWrap">
+          <label>ملكية البيت *</label>
+          <select id="${prefix}_houseOwnership">
+            <option value="ملك" ${fam.houseOwnership !== 'مستأجر' ? 'selected' : ''}>ملك</option>
+            <option value="مستأجر" ${fam.houseOwnership === 'مستأجر' ? 'selected' : ''}>مستأجر</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>رقم الخيمة / القطاع (إن وجد)</label>
+          <input type="text" id="${prefix}_tentNumber" value="${escapeHtml(fam.tentNumber || '')}" placeholder="مثال: قطاع أ - خيمة 12" />
+        </div>
+      </div>
+
+      <div class="grid grid-2 mt-2">
+        <div class="form-group">
+          <label>المحافظة الأصلية</label>
+          <select id="${prefix}_governorate">
+            ${["شمال غزة", "غزة", "الوسطى", "خانيونس", "رفح"].map(g => `<option value="${g}" ${fam.governorate === g ? 'selected' : ''}>${g}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>عنوان السكن الأصلي</label>
+          <input type="text" id="${prefix}_originalAddress" value="${escapeHtml(fam.originalAddress || '')}" placeholder="مثال: شمال غزة / مخيم جباليا" />
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <label>حالات خاصة في الأسرة (اختر ما ينطبق):</label>
+        <div class="check-grid mt-2">
+          <label class="check-chip"><input type="checkbox" id="${prefix}_femaleHeaded" ${fam.femaleHeaded ? 'checked' : ''}> تعيل الأسرة امرأة</label>
+          <label class="check-chip"><input type="checkbox" id="${prefix}_hasPregnantNursing" ${fam.hasPregnantNursing ? 'checked' : ''}> امرأة حامل أو مرضع</label>
+          <label class="check-chip"><input type="checkbox" id="${prefix}_hasDisability" ${fam.hasDisability ? 'checked' : ''}> يوجد فرد ذو إعاقة</label>
+          <label class="check-chip"><input type="checkbox" id="${prefix}_hasChronic" ${fam.hasChronic ? 'checked' : ''}> أمراض مزمنة</label>
+          <label class="check-chip"><input type="checkbox" id="${prefix}_hasOrphans" ${fam.hasOrphans ? 'checked' : ''}> يوجد أيتام</label>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0;" />
+
+      <div class="card-title" style="margin-bottom:8px;">
+        <span>تفصيل جميع أفراد الأسرة (بمن فيهم رب الأسرة والزوجة والأطفال)</span>
+      </div>
+      <div class="flex-row mb-2" style="background:#f0fdfa;padding:10px;border-radius:10px;border:1px solid #99f6e4;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label style="margin:0;">إجمالي عدد أفراد الأسرة:</label>
+          <input type="number" id="${prefix}_totalCount" value="${totalCount}" min="1" max="30" style="width:85px;" oninput="checkCountMatch('${prefix}')" />
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" onclick="adjustMemberRows('${prefix}')">توليد صفوف حسب العدد</button>
+        <button type="button" class="btn btn-sm btn-outline" onclick="addSingleMemberRow('${prefix}')">+ إضافة فرد / مولود</button>
+        <span id="${prefix}_countWarn" class="badge badge-green"></span>
+      </div>
+
+      <div id="${prefix}_membersList"></div>
+    `;
+
+    document.getElementById(containerId).innerHTML = html;
+    const listEl = document.getElementById(`${prefix}_membersList`);
+    members.forEach((m, idx) => listEl.appendChild(createMemberRowEl(prefix, m, idx)));
+    checkCountMatch(prefix);
+  }
+
+  function createMemberRowEl(prefix, m, idx) {
+    const isHead = idx === 0;
+    const div = document.createElement("div");
+    div.className = "member-card";
+    div.dataset.memberRow = "1";
+    const ageInfo = calcAgeObj(m.dob);
+
+    div.innerHTML = `
+      <div class="member-head">
+        <span>فرد #${idx + 1} ${isHead ? '(رب الأسرة - يتحدث تلقائياً)' : ''}</span>
+        <div class="flex-row">
+          <span class="badge badge-blue" data-age-badge>${ageInfo.text}</span>
+          ${!isHead ? `<button type="button" class="btn btn-sm btn-danger" onclick="removeMemberRow(this, '${prefix}')">حذف</button>` : ''}
+        </div>
+      </div>
+      <div class="grid grid-3">
+        <div class="form-group">
+          <label>الاسم رباعي</label>
+          <input type="text" data-f="name" value="${escapeHtml(m.name || '')}" ${isHead ? 'readonly' : ''} placeholder="اسم الفرد رباعي" />
+        </div>
+        <div class="form-group">
+          <label>رقم الهوية</label>
+          <input type="tel" data-f="id" value="${escapeHtml(m.id || '')}" ${isHead ? 'readonly' : ''} placeholder="رقم الهوية" inputmode="numeric" />
+        </div>
+        <div class="form-group">
+          <label>صلة القرابة</label>
+          <select data-f="relation" ${isHead ? 'disabled' : ''}>
+            ${RELATION_OPTIONS.map(r => `<option value="${r}" ${(m.relation || (isHead ? 'رب الأسرة' : 'ابن')) === r ? 'selected' : ''}>${r}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-3 mt-2">
+        <div class="form-group">
+          <label>الجنس</label>
+          <select data-f="gender" ${isHead ? 'disabled' : ''}>
+            <option value="ذكر" ${(m.gender || 'ذكر') === 'ذكر' ? 'selected' : ''}>ذكر</option>
+            <option value="أنثى" ${m.gender === 'أنثى' ? 'selected' : ''}>أنثى</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>تاريخ الميلاد</label>
+          <input type="date" data-f="dob" value="${escapeHtml(m.dob || '')}" ${isHead ? 'readonly' : ''} onchange="updateRowAge(this)" />
+        </div>
+        <div class="form-group">
+          <label>الحالة الصحية / الخاصة</label>
+          <select data-f="health">
+            ${HEALTH_OPTIONS.map(h => `<option value="${h}" ${(m.health || 'سليم') === h ? 'selected' : ''}>${h}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+    `;
+    return div;
+  }
+
+  window.toggleHouseOwnership = function(prefix) {
+    const val = document.getElementById(`${prefix}_housingType`).value;
+    document.getElementById(`${prefix}_ownershipWrap`).classList.toggle("hidden", val !== "بيت");
+  };
+
+  window.syncHeadMember = function(prefix) {
+    const firstRow = document.querySelector(`#${prefix}_membersList [data-member-row]`);
+    if (!firstRow) return;
+    firstRow.querySelector('[data-f="name"]').value = document.getElementById(`${prefix}_headName`).value;
+    firstRow.querySelector('[data-f="id"]').value = document.getElementById(`${prefix}_headId`).value;
+    firstRow.querySelector('[data-f="gender"]').value = document.getElementById(`${prefix}_headGender`).value;
+    const dob = document.getElementById(`${prefix}_headDob`).value;
+    firstRow.querySelector('[data-f="dob"]').value = dob;
+    firstRow.querySelector('[data-age-badge]').textContent = calcAgeObj(dob).text;
+  };
+
+  window.updateRowAge = function(inputEl) {
+    const card = inputEl.closest('[data-member-row]');
+    card.querySelector('[data-age-badge]').textContent = calcAgeObj(inputEl.value).text;
+  };
+
+  window.addSingleMemberRow = function(prefix) {
+    const list = document.getElementById(`${prefix}_membersList`);
+    const idx = list.querySelectorAll('[data-member-row]').length;
+    const defaultRel = idx === 1 ? "زوجة" : "ابن";
+    const defaultGen = idx === 1 ? "أنثى" : "ذكر";
+    list.appendChild(createMemberRowEl(prefix, { name: "", id: "", relation: defaultRel, gender: defaultGen, dob: "", health: "سليم" }, idx));
+    const countInput = document.getElementById(`${prefix}_totalCount`);
+    if (Number(countInput.value) < idx + 1) countInput.value = idx + 1;
+    checkCountMatch(prefix);
+  };
+
+  window.removeMemberRow = function(btn, prefix) {
+    btn.closest('[data-member-row]').remove();
+    renumberRows(prefix);
+    checkCountMatch(prefix);
+  };
+
+  window.adjustMemberRows = function(prefix) {
+    const target = Math.max(1, Math.min(30, Number(document.getElementById(`${prefix}_totalCount`).value || 1)));
+    const list = document.getElementById(`${prefix}_membersList`);
+    let rows = list.querySelectorAll('[data-member-row]');
+    while (rows.length < target) {
+      const idx = rows.length;
+      const defaultRel = idx === 1 ? "زوجة" : "ابن";
+      const defaultGen = idx === 1 ? "أنثى" : "ذكر";
+      list.appendChild(createMemberRowEl(prefix, { name: "", id: "", relation: defaultRel, gender: defaultGen, dob: "", health: "سليم" }, idx));
+      rows = list.querySelectorAll('[data-member-row]');
+    }
+    while (rows.length > target && rows.length > 1) {
+      rows[rows.length - 1].remove();
+      rows = list.querySelectorAll('[data-member-row]');
+    }
+    renumberRows(prefix);
+    checkCountMatch(prefix);
+  };
+
+  function renumberRows(prefix) {
+    const rows = document.querySelectorAll(`#${prefix}_membersList [data-member-row]`);
+    rows.forEach((r, i) => {
+      const span = r.querySelector('.member-head span');
+      span.textContent = `فرد #${i + 1} ${i === 0 ? '(رب الأسرة - يتحدث تلقائياً)' : ''}`;
+    });
+  }
+
+  window.checkCountMatch = function(prefix) {
+    const expected = Number(document.getElementById(`${prefix}_totalCount`).value || 0);
+    const actual = document.querySelectorAll(`#${prefix}_membersList [data-member-row]`).length;
+    const badge = document.getElementById(`${prefix}_countWarn`);
+    if (expected === actual) {
+      badge.className = "badge badge-green";
+      badge.textContent = `مطابق (${actual} أفراد)`;
+    } else {
+      badge.className = "badge badge-amber";
+      badge.textContent = `تنبيه: العدد المدخل ${expected} والمفصّل ${actual}`;
+    }
+  };
+
+  function collectFamilyForm(prefix) {
+    syncHeadMember(prefix);
+    const headName = document.getElementById(`${prefix}_headName`).value.trim();
+    const headId = cleanId(document.getElementById(`${prefix}_headId`).value);
+    const headGender = document.getElementById(`${prefix}_headGender`).value;
+    const headDob = document.getElementById(`${prefix}_headDob`).value;
+    const socialStatus = document.getElementById(`${prefix}_socialStatus`).value;
+    const phone = cleanPhone(document.getElementById(`${prefix}_phone`).value);
+    const altPhone = cleanPhone(document.getElementById(`${prefix}_altPhone`).value);
+    const housingType = document.getElementById(`${prefix}_housingType`).value;
+    const houseOwnership = housingType === "بيت" ? document.getElementById(`${prefix}_houseOwnership`).value : "";
+    const tentNumber = document.getElementById(`${prefix}_tentNumber`).value.trim();
+    const governorate = document.getElementById(`${prefix}_governorate`).value;
+    const originalAddress = document.getElementById(`${prefix}_originalAddress`).value.trim();
+
+    const rows = document.querySelectorAll(`#${prefix}_membersList [data-member-row]`);
+    const members = [];
+    rows.forEach((r, idx) => {
+      members.push({
+        name: idx === 0 ? headName : r.querySelector('[data-f="name"]').value.trim(),
+        id: idx === 0 ? headId : cleanId(r.querySelector('[data-f="id"]').value),
+        relation: idx === 0 ? "رب الأسرة" : r.querySelector('[data-f="relation"]').value,
+        gender: idx === 0 ? headGender : r.querySelector('[data-f="gender"]').value,
+        dob: idx === 0 ? headDob : r.querySelector('[data-f="dob"]').value,
+        health: r.querySelector('[data-f="health"]').value
+      });
+    });
+
+    const totalCount = Math.max(Number(document.getElementById(`${prefix}_totalCount`).value || members.length), members.length);
+
+    return {
+      headName,
+      headId,
+      headGender,
+      headDob,
+      socialStatus,
+      phone,
+      altPhone,
+      housingType,
+      houseOwnership,
+      tentNumber,
+      governorate,
+      originalAddress,
+      femaleHeaded: document.getElementById(`${prefix}_femaleHeaded`).checked,
+      hasPregnantNursing: document.getElementById(`${prefix}_hasPregnantNursing`).checked || members.some(m => m.health === "حامل / مرضع"),
+      hasDisability: document.getElementById(`${prefix}_hasDisability`).checked || members.some(m => m.health === "ذوي إعاقة"),
+      hasChronic: document.getElementById(`${prefix}_hasChronic`).checked || members.some(m => m.health === "مرض مزمن"),
+      hasOrphans: document.getElementById(`${prefix}_hasOrphans`).checked || members.some(m => m.health === "يتيم"),
+      totalCount,
+      members
+    };
+  }
+
+  // Compress proof image so it safely fits in Firestore doc (< 220KB)
+  window.handleProofUpload = function(event, key) {
+    const file = event.target.files[0];
+    if (!file) { state.proofImages[key] = ""; return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 900;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+        state.proofImages[key] = dataUrl;
+        const prev = document.getElementById(`${key}ProofPreview`);
+        if (prev) prev.innerHTML = `<img src="${dataUrl}" class="proof-thumb" alt="إثبات" />`;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // ================= AUTH NAVIGATION =================
+  window.switchAuthTab = function(tab) {
+    ["login", "register", "admin"].forEach(t => {
+      document.getElementById("authTab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+    });
+    document.getElementById("panelLogin").classList.toggle("hidden", tab !== "login");
+    document.getElementById("panelRegister").classList.toggle("hidden", tab !== "register");
+    document.getElementById("panelAdminLogin").classList.toggle("hidden", tab !== "admin");
+  };
+
+  window.logout = function() {
+    state.role = null;
+    state.currentFamily = null;
+    document.getElementById("viewAuth").classList.remove("hidden");
+    document.getElementById("viewForcePass").classList.add("hidden");
+    document.getElementById("viewResident").classList.add("hidden");
+    document.getElementById("viewAdmin").classList.add("hidden");
+    document.getElementById("btnLogout").classList.add("hidden");
+    document.getElementById("loginPass").value = "";
+    document.getElementById("adminPassInput").value = "";
+  };
+
+  // ================= RESIDENT LOGIN & FORCE PASSWORD =================
+  window.residentLogin = async function() {
+    const id = cleanId(document.getElementById("loginId").value);
+    const pass = document.getElementById("loginPass").value.trim();
+    if (!id || id.length < 5) return toast("الرجاء إدخال رقم هوية صحيح");
+    if (!pass) return toast("الرجاء إدخال كلمة المرور");
+
+    const btn = document.getElementById("btnResidentLogin");
+    btn.disabled = true; btn.textContent = "جاري التحقق...";
+    try {
+      const snap = await getDoc(doc(db, "families", id));
+      if (!snap.exists()) {
+        toast("رقم الهوية غير مسجل في المخيم. يمكنك تقديم طلب تسجيل أسرة جديدة.");
+        return;
+      }
+      const fam = snap.data();
+      const storedPass = String(fam.password || "1234");
+      if (pass !== storedPass) {
+        toast("كلمة المرور غير صحيحة");
+        return;
+      }
+      state.role = "resident";
+      state.currentFamily = fam;
+      document.getElementById("viewAuth").classList.add("hidden");
+      document.getElementById("btnLogout").classList.remove("hidden");
+
+      if (fam.mustChangePassword !== false || storedPass === "1234") {
+        document.getElementById("forcePassName").textContent = fam.headName;
+        document.getElementById("newPass1").value = "";
+        document.getElementById("newPass2").value = "";
+        document.getElementById("viewForcePass").classList.remove("hidden");
+      } else {
+        await openResidentPortal();
+      }
+    } catch (err) {
+      console.error(err);
+      toast("حدث خطأ أثناء الاتصال: " + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "دخول إلى ملف الأسرة";
+    }
+  };
+
+  window.saveForcedPassword = async function() {
+    const p1 = document.getElementById("newPass1").value.trim();
+    const p2 = document.getElementById("newPass2").value.trim();
+    if (p1.length < 4 || p1.length > 6) return toast("يجب أن تكون كلمة المرور بين 4 و 6 خانات");
+    if (p1 === "1234") return toast("لا يمكن استخدام كلمة المرور الافتراضية 1234، اختر كلمة أخرى");
+    if (p1 !== p2) return toast("كلمتا المرور غير متطابقتين");
+
+    try {
+      await updateDoc(doc(db, "families", state.currentFamily.headId), {
+        password: p1,
+        mustChangePassword: false
+      });
+      state.currentFamily.password = p1;
+      state.currentFamily.mustChangePassword = false;
+      document.getElementById("viewForcePass").classList.add("hidden");
+      toast("تم حفظ كلمة المرور الجديدة بنجاح");
+      await openResidentPortal();
+    } catch (err) {
+      toast("خطأ أثناء الحفظ: " + err.message);
+    }
+  };
+
+  window.openChangeMyPassModal = function() {
+    openModal("تغيير كلمة المرور", `
+      <div class="form-group"><label>كلمة المرور الجديدة (4 إلى 6 خانات)</label><input type="password" id="mPass1" maxlength="6" /></div>
+      <div class="form-group mt-2"><label>تأكيد كلمة المرور</label><input type="password" id="mPass2" maxlength="6" /></div>
+      <button class="btn btn-primary btn-block mt-3" onclick="confirmChangeMyPass()">تحديث كلمة المرور</button>
+    `);
+  };
+
+  window.confirmChangeMyPass = async function() {
+    const p1 = document.getElementById("mPass1").value.trim();
+    const p2 = document.getElementById("mPass2").value.trim();
+    if (p1.length < 4 || p1.length > 6) return toast("كلمة المرور يجب أن تكون من 4 إلى 6 خانات");
+    if (p1 === "1234") return toast("اختر كلمة مرور مختلفة عن 1234");
+    if (p1 !== p2) return toast("كلمتا المرور غير متطابقتين");
+    await updateDoc(doc(db, "families", state.currentFamily.headId), { password: p1, mustChangePassword: false });
+    state.currentFamily.password = p1;
+    closeModal();
+    toast("تم تغيير كلمة المرور بنجاح");
+  };
+
+  // ================= RESIDENT PORTAL =================
+  async function openResidentPortal() {
+    const fam = state.currentFamily;
+    document.getElementById("viewResident").classList.remove("hidden");
+    document.getElementById("resHeadName").textContent = fam.headName;
+    document.getElementById("resHeadIdBadge").textContent = "هوية: " + fam.headId;
+    document.getElementById("resStatCount").textContent = fam.totalCount || (fam.members ? fam.members.length : 1);
+    document.getElementById("resStatHousing").textContent = housingLabel(fam);
+    document.getElementById("resStatStatus").textContent = fam.socialStatus || "-";
+    document.getElementById("resStatPhone").textContent = fam.phone || "-";
+
+    renderFamilyForm("resFormContainer", fam, "res");
+    state.proofImages.res = "";
+    document.getElementById("resProofPreview").innerHTML = "";
+    document.getElementById("resEditNote").value = "";
+
+    // Load latest requests for this family
+    const reqBanner = document.getElementById("resRequestBanner");
+    const coolBanner = document.getElementById("resCooldownBanner");
+    const submitBtn = document.getElementById("btnSendEditReq");
+    reqBanner.innerHTML = "";
+    coolBanner.innerHTML = "";
+    submitBtn.disabled = false;
+
+    try {
+      const q = query(collection(db, "requests"), where("headId", "==", fam.headId));
+      const snap = await getDocs(q);
+      const myReqs = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (myReqs.length > 0) {
+        const latest = myReqs[0];
+        if (latest.status === "pending") {
+          reqBanner.innerHTML = `<div class="alert alert-warn"><strong>حالة آخر طلب:</strong> قيد المراجعة لدى مدير المخيم (بتاريخ ${new Date(latest.createdAt).toLocaleDateString('ar-EG')}).</div>`;
+          submitBtn.disabled = true;
+          submitBtn.textContent = "لديك طلب قيد المراجعة حالياً";
+        } else if (latest.status === "approved") {
+          reqBanner.innerHTML = `<div class="alert alert-success"><strong>حالة آخر طلب:</strong> تم اعتماد التعديل بنجاح (بتاريخ ${new Date(latest.reviewedAt || latest.createdAt).toLocaleDateString('ar-EG')}).</div>`;
+        } else if (latest.status === "rejected") {
+          reqBanner.innerHTML = `<div class="alert alert-danger"><strong>حالة آخر طلب:</strong> مرفوض. <strong>السبب:</strong> ${escapeHtml(latest.rejectionReason || "يرجى مراجعة الإدارة")}.</div>`;
+        }
+
+        // Check 7-day cooldown (only applies if latest was not rejected, or based on lastRequestAt)
+        if (latest.status !== "rejected") {
+          const daysPassed = (Date.now() - (latest.createdAt || 0)) / (1000 * 60 * 60 * 24);
+          if (daysPassed < 7) {
+            const leftDays = Math.ceil(7 - daysPassed);
+            coolBanner.innerHTML = `<div class="alert alert-info">سياسة المخيم تسمح بإرسال طلب تعديل واحد كل 7 أيام. المتبقي لإرسال طلب جديد: <strong>${leftDays} يوم</strong>.</div>`;
+            submitBtn.disabled = true;
+            if (latest.status !== "pending") submitBtn.textContent = `يمكنك التعديل مجدداً بعد ${leftDays} يوم`;
+          }
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  window.submitResidentEditRequest = async function() {
+    const data = collectFamilyForm("res");
+    if (!data.headName || !data.phone) return toast("يرجى تعبئة الاسم ورقم الجوال");
+    const btn = document.getElementById("btnSendEditReq");
+    btn.disabled = true; btn.textContent = "جاري الإرسال...";
+    try {
+      await addDoc(collection(db, "requests"), {
+        type: "edit",
+        status: "pending",
+        headId: state.currentFamily.headId,
+        headName: data.headName,
+        oldData: state.currentFamily,
+        newData: data,
+        note: document.getElementById("resEditNote").value.trim(),
+        proofImage: state.proofImages.res || "",
+        createdAt: Date.now()
+      });
+      toast("تم إرسال طلب التعديل بنجاح وسيراجعه مدير المخيم");
+      await openResidentPortal();
+    } catch (err) {
+      toast("خطأ أثناء إرسال الطلب: " + err.message);
+      btn.disabled = false; btn.textContent = "إرسال طلب التعديل لمدير المخيم";
+    }
+  };
+
+  // ================= NEW FAMILY REGISTRATION =================
+  window.submitNewFamily = async function() {
+    const data = collectFamilyForm("reg");
+    if (!data.headName || data.headId.length < 7 || !data.phone) {
+      return toast("الرجاء إدخال اسم رب الأسرة رباعي ورقم الهوية الصحيح ورقم الجوال");
+    }
+    const btn = document.getElementById("btnSubmitNewFamily");
+    btn.disabled = true; btn.textContent = "جاري الإرسال...";
+    try {
+      const existing = await getDoc(doc(db, "families", data.headId));
+      if (existing.exists()) {
+        toast("رقم الهوية هذا مسجل مسبقاً في المخيم! يرجى الدخول من تبويب (دخول المستفيدين) بكلمة المرور 1234.");
+        btn.disabled = false; btn.textContent = "إرسال طلب التسجيل للاعتماد";
+        return;
+      }
+      await addDoc(collection(db, "requests"), {
+        type: "new_family",
+        status: "pending",
+        headId: data.headId,
+        headName: data.headName,
+        newData: data,
+        note: "طلب تسجيل أسرة جديدة",
+        proofImage: "",
+        createdAt: Date.now()
+      });
+      toast("تم إرسال طلب تسجيل أسرتك بنجاح! بعد اعتماد المدير يمكنك الدخول بكلمة المرور 1234.");
+      renderFamilyForm("regFormContainer", createEmptyFamily(), "reg");
+      switchAuthTab("login");
+    } catch (err) {
+      toast("خطأ أثناء إرسال الطلب: " + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "إرسال طلب التسجيل للاعتماد";
+    }
+  };
+
+  // ================= ADMIN LOGIN & DATA LOADING =================
+  window.adminLogin = async function() {
+    const entered = document.getElementById("adminPassInput").value.trim();
+    if (!entered) return toast("أدخل كلمة مرور المدير");
+    try {
+      const snap = await getDoc(doc(db, "settings", "config"));
+      const actualPass = (snap.exists() && snap.data().adminPassword) ? snap.data().adminPassword : (state.adminPassword || "admin2026");
+      if (entered !== actualPass) return toast("كلمة مرور المدير غير صحيحة");
+      state.role = "admin";
+      document.getElementById("viewAuth").classList.add("hidden");
+      document.getElementById("viewAdmin").classList.remove("hidden");
+      document.getElementById("btnLogout").classList.remove("hidden");
+      await refreshAllAdminData();
+      updateExportUI();
+    } catch (err) {
+      toast("خطأ في التحقق: " + err.message);
+    }
+  };
+
+  window.refreshAllAdminData = async function() {
+    toast("جاري تحميل البيانات من Firebase...");
+    const [famSnap, reqSnap, aidSnap] = await Promise.all([
+      getDocs(collection(db, "families")),
+      getDocs(collection(db, "requests")),
+      getDocs(collection(db, "distributions"))
+    ]);
+    state.adminFamilies = famSnap.docs.map(d => ({ ...d.data(), headId: d.id }));
+    state.adminRequests = reqSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    state.adminDistributions = aidSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    const pendingCount = state.adminRequests.filter(r => r.status === "pending").length;
+    document.getElementById("reqCountBadge").textContent = pendingCount;
+
+    renderAdminStats();
+    renderAdminRequests();
+    renderAdminFamiliesTable();
+    renderAidCampaigns();
+    populateAidExcludeDropdown();
+  };
+
+  window.switchAdminTab = function(tabName, btnEl) {
+    ["stats", "requests", "families", "export", "aid", "settings"].forEach(t => {
+      document.getElementById("admTab_" + t).classList.toggle("hidden", t !== tabName);
+    });
+    btnEl.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btnEl.classList.add("active");
+  };
+
+  // ================= ADMIN STATS =================
+  function renderAdminStats() {
+    const fams = state.adminFamilies;
+    const totalFamilies = fams.length;
+    let totalIndividuals = 0, tents = 0, owned = 0, rented = 0;
+    let widowsAbandoned = 0, neverMarried = 0, femaleHeaded = 0, disability = 0, chronic = 0, pregnant = 0;
+    const brackets = { "0-2": { m: 0, f: 0 }, "3-5": { m: 0, f: 0 }, "6-18": { m: 0, f: 0 }, "19-60": { m: 0, f: 0 }, "60+": { m: 0, f: 0 } };
+
+    fams.forEach(f => {
+      totalIndividuals += Number(f.totalCount || (f.members ? f.members.length : 1));
+      if (f.housingType === "بيت") {
+        if (f.houseOwnership === "مستأجر") rented++; else owned++;
+      } else tents++;
+
+      if (f.socialStatus === "أرمل / أرملة" || f.socialStatus === "مهجورة") widowsAbandoned++;
+      if (f.socialStatus === "لم يسبق لها الزواج") neverMarried++;
+      if (f.femaleHeaded) femaleHeaded++;
+      if (f.hasDisability) disability++;
+      if (f.hasChronic) chronic++;
+      if (f.hasPregnantNursing) pregnant++;
+
+      // Use detailed member DOBs if available, else fallback to imported ageBrackets
+      const membersWithDob = (f.members || []).filter(m => m.dob);
+      if (membersWithDob.length > 0 && membersWithDob.length >= (f.totalCount || 1)) {
+        membersWithDob.forEach(m => {
+          const y = calcAgeObj(m.dob).years;
+          if (y === null) return;
+          const k = y <= 2 ? "0-2" : y <= 5 ? "3-5" : y <= 18 ? "6-18" : y <= 60 ? "19-60" : "60+";
+          if (m.gender === "أنثى") brackets[k].f++; else brackets[k].m++;
+        });
+      } else if (f.importedBrackets) {
+        Object.keys(brackets).forEach(k => {
+          brackets[k].m += Number(f.importedBrackets[k]?.m || 0);
+          brackets[k].f += Number(f.importedBrackets[k]?.f || 0);
+        });
+      }
+    });
+
+    const pending = state.adminRequests.filter(r => r.status === "pending").length;
+    document.getElementById("admStatsCards").innerHTML = `
+      <div class="stat-box"><div class="stat-num">${totalFamilies}</div><div class="stat-label">إجمالي الأسر</div></div>
+      <div class="stat-box"><div class="stat-num">${totalIndividuals}</div><div class="stat-label">إجمالي الأفراد</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--danger);">${pending}</div><div class="stat-label">طلبات قيد المراجعة</div></div>
+      <div class="stat-box"><div class="stat-num">${widowsAbandoned}</div><div class="stat-label">أرامل ومهجورات</div></div>
+    `;
+
+    document.getElementById("admAgeBreakdown").innerHTML = `
+      <div class="table-wrap"><table>
+        <thead><tr><th>الفئة العمرية</th><th>ذكور</th><th>إناث</th><th>المجموع</th></tr></thead>
+        <tbody>
+          ${Object.entries(brackets).map(([k, v]) => `<tr><td><strong>${k} سنة</strong></td><td>${v.m}</td><td>${v.f}</td><td><strong>${v.m + v.f}</strong></td></tr>`).join("")}
+        </tbody>
+      </table></div>
+    `;
+
+    document.getElementById("admSpecialBreakdown").innerHTML = `
+      <div class="table-wrap"><table>
+        <tbody>
+          <tr><td>سكن خيمة</td><td><strong>${tents}</strong></td></tr>
+          <tr><td>سكن بيت (ملك)</td><td><strong>${owned}</strong></td></tr>
+          <tr><td>سكن بيت (مستأجر)</td><td><strong>${rented}</strong></td></tr>
+          <tr><td>أسر تعيلها امرأة</td><td><strong>${femaleHeaded}</strong></td></tr>
+          <tr><td>أرامل ومهجورات</td><td><strong>${widowsAbandoned}</strong></td></tr>
+          <tr><td>لم يسبق لها الزواج</td><td><strong>${neverMarried}</strong></td></tr>
+          <tr><td>أسر بها ذوي إعاقة</td><td><strong>${disability}</strong></td></tr>
+          <tr><td>أسر بها أمراض مزمنة</td><td><strong>${chronic}</strong></td></tr>
+          <tr><td>أسر بها حامل أو مرضع</td><td><strong>${pregnant}</strong></td></tr>
+        </tbody>
+      </table></div>
+    `;
+  }
+
+  // ================= DUPLICATE ID DETECTOR =================
+  function findDuplicateIds(candidateFam, excludeHeadId) {
+    const conflicts = [];
+    const candidateIds = new Set();
+    if (candidateFam.headId) candidateIds.add(candidateFam.headId);
+    (candidateFam.members || []).forEach(m => { if (m.id && m.id.length >= 6) candidateIds.add(m.id); });
+
+    state.adminFamilies.forEach(fam => {
+      if (fam.headId === excludeHeadId) return;
+      if (candidateIds.has(fam.headId)) {
+        conflicts.push(`الهوية ${fam.headId} مسجلة كرب أسرة (${fam.headName})`);
+      }
+      (fam.members || []).forEach(m => {
+        if (m.id && candidateIds.has(m.id)) {
+          conflicts.push(`الهوية ${m.id} (${m.name}) مسجلة مسبقاً ضمن أسرة ${fam.headName}`);
+        }
+      });
+    });
+    return [...new Set(conflicts)];
+  }
+
+  // ================= ADMIN REQUESTS QUEUE =================
+  window.renderAdminRequests = function() {
+    const filter = document.getElementById("reqFilterStatus").value;
+    const list = state.adminRequests.filter(r => filter === "all" || r.status === filter);
+    const box = document.getElementById("admRequestsList");
+    if (!list.length) {
+      box.innerHTML = `<p class="text-muted">لا توجد طلبات في هذا القسم حالياً.</p>`;
+      return;
+    }
+
+    box.innerHTML = list.map(r => {
+      const nd = r.newData || {};
+      const od = r.oldData || null;
+      const dups = r.status === "pending" ? findDuplicateIds(nd, r.type === "edit" ? r.headId : null) : [];
+      const statusBadge = r.status === "pending"
+        ? `<span class="badge badge-amber">قيد المراجعة</span>`
+        : r.status === "approved" ? `<span class="badge badge-green">معتمد</span>` : `<span class="badge badge-red">مرفوض</span>`;
+
+      return `
+        <div class="member-card" style="background:#fff;">
+          <div class="member-head">
+            <span>${r.type === 'new_family' ? '🆕 تسجيل أسرة جديدة' : '✏️ طلب تعديل بيانات'}: ${escapeHtml(nd.headName || r.headName)} (${escapeHtml(r.headId)})</span>
+            ${statusBadge}
+          </div>
+          <div class="text-muted mb-2">التاريخ: ${new Date(r.createdAt).toLocaleString('ar-EG')} ${r.note ? ' | ملاحظة: ' + escapeHtml(r.note) : ''}</div>
+          ${dups.length ? `<div class="alert alert-danger"><strong>⚠️ تنبيه تكرار هويات:</strong><br>${dups.map(escapeHtml).join("<br>")}</div>` : ''}
+          <div class="grid grid-2" style="font-size:13px;">
+            <div>
+              <strong>البيانات الجديدة المقترحة:</strong><br>
+              الجوال: ${escapeHtml(nd.phone || '-')} (بديل: ${escapeHtml(nd.altPhone || '-')})<br>
+              السكن: ${housingLabel(nd)} ${nd.tentNumber ? '(' + escapeHtml(nd.tentNumber) + ')' : ''}<br>
+              الحالة: ${escapeHtml(nd.socialStatus || '-')} | الأفراد: <strong>${nd.totalCount || (nd.members||[]).length}</strong>
+            </div>
+            ${od ? `
+            <div style="color:#64748b;">
+              <strong>البيانات السابقة:</strong><br>
+              الجوال: ${escapeHtml(od.phone || '-')} (بديل: ${escapeHtml(od.altPhone || '-')})<br>
+              السكن: ${housingLabel(od)}<br>
+              الحالة: ${escapeHtml(od.socialStatus || '-')} | الأفراد: ${od.totalCount || (od.members||[]).length}
+            </div>` : ''}
+          </div>
+          <div class="mt-2">
+            <strong>الأفراد (${(nd.members || []).length}):</strong>
+            <div class="text-muted">${(nd.members || []).map(m => `${escapeHtml(m.name || 'بدون اسم')} (${m.relation} - ${m.gender} - ${calcAgeObj(m.dob).text}${m.id ? ' - ' + m.id : ''})`).join(" | ")}</div>
+          </div>
+          ${r.proofImage ? `<div><img src="${r.proofImage}" class="proof-thumb" onclick="window.open('${r.proofImage}')" /></div>` : ''}
+          ${r.status === 'rejected' && r.rejectionReason ? `<div class="alert alert-danger mt-2">سبب الرفض: ${escapeHtml(r.rejectionReason)}</div>` : ''}
+          ${r.status === 'pending' ? `
+            <div class="flex-row mt-3">
+              <button class="btn btn-sm btn-success" onclick="approveRequest('${r.id}')">✔ قبول واعتماد التعديل</button>
+              <button class="btn btn-sm btn-danger" onclick="rejectRequest('${r.id}')">✖ رفض الطلب</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join("");
+  };
+
+  window.approveRequest = async function(reqId) {
+    const req = state.adminRequests.find(r => r.id === reqId);
+    if (!req) return;
+    try {
+      const nd = req.newData;
+      const famRef = doc(db, "families", nd.headId);
+      const oldSnap = await getDoc(famRef);
+      const base = oldSnap.exists() ? oldSnap.data() : { password: "1234", mustChangePassword: true, createdAt: Date.now() };
+      await setDoc(famRef, { ...base, ...nd, updatedAt: Date.now() });
+      await updateDoc(doc(db, "requests", reqId), { status: "approved", reviewedAt: Date.now() });
+      toast("تم اعتماد الطلب وتحديث قاعدة البيانات بنجاح");
+      await refreshAllAdminData();
+    } catch (err) {
+      toast("خطأ أثناء الاعتماد: " + err.message);
+    }
+  };
+
+  window.rejectRequest = async function(reqId) {
+    const reason = prompt("اكتب سبب الرفض (سيظهر للمستفيد):");
+    if (reason === null) return;
+    try {
+      await updateDoc(doc(db, "requests", reqId), {
+        status: "rejected",
+        rejectionReason: reason.trim() || "يرجى مراجعة بيانات الطلب والتأكد منها",
+        reviewedAt: Date.now()
+      });
+      toast("تم رفض الطلب");
+      await refreshAllAdminData();
+    } catch (err) {
+      toast("خطأ: " + err.message);
+    }
+  };
+
+  // ================= ADMIN FAMILIES TABLE =================
+  window.renderAdminFamiliesTable = function() {
+    const q = document.getElementById("famSearchInput").value.trim().toLowerCase();
+    const f = document.getElementById("famQuickFilter").value;
+
+    const filtered = state.adminFamilies.filter(fam => {
+      if (f === "tent" && fam.housingType === "بيت") return false;
+      if (f === "house_owned" && !(fam.housingType === "بيت" && fam.houseOwnership === "ملك")) return false;
+      if (f === "house_rented" && !(fam.housingType === "بيت" && fam.houseOwnership === "مستأجر")) return false;
+      if (f === "widow_abandoned" && !(fam.socialStatus === "أرمل / أرملة" || fam.socialStatus === "مهجورة")) return false;
+      if (f === "never_married" && fam.socialStatus !== "لم يسبق لها الزواج") return false;
+      if (f === "female_headed" && !fam.femaleHeaded) return false;
+      if (f === "disability" && !fam.hasDisability) return false;
+      if (f === "chronic" && !fam.hasChronic) return false;
+      if (f === "pregnant" && !fam.hasPregnantNursing) return false;
+
+      if (!q) return true;
+      const hay = `${fam.headName} ${fam.headId} ${fam.phone} ${fam.altPhone} ${fam.tentNumber || ''} ${(fam.members||[]).map(m => m.name + ' ' + m.id).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    document.getElementById("famTableTotal").textContent = filtered.length;
+    const tbody = document.getElementById("admFamiliesTbody");
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="8" class="text-muted">لا توجد نتائج مطابقة</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((fam, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><strong>${escapeHtml(fam.headName)}</strong></td>
+        <td>${escapeHtml(fam.headId)}</td>
+        <td>${escapeHtml(fam.phone || '-')}</td>
+        <td><span class="badge badge-blue">${fam.totalCount || (fam.members||[]).length}</span></td>
+        <td>${housingLabel(fam)}</td>
+        <td>${escapeHtml(fam.socialStatus || '-')}</td>
+        <td>
+          <button class="btn btn-sm btn-primary" onclick="openAdminEditFamilyModal('${fam.headId}')">تعديل</button>
+          <button class="btn btn-sm btn-warn" onclick="resetFamilyPassword('${fam.headId}')">تصفير السر</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteFamily('${fam.headId}')">حذف</button>
+        </td>
+      </tr>
+    `).join("");
+  };
+
+  window.openAdminEditFamilyModal = function(headId) {
+    const fam = headId ? state.adminFamilies.find(f => f.headId === headId) : createEmptyFamily();
+    openModal(headId ? `تعديل ملف: ${fam.headName}` : "إضافة أسرة جديدة مباشرة", `
+      <div id="admEditFormBox"></div>
+      <div class="mt-3">
+        <button class="btn btn-primary btn-block" onclick="saveAdminEditedFamily('${headId || ''}')">حفظ البيانات في Firebase</button>
+      </div>
+    `);
+    renderFamilyForm("admEditFormBox", fam, "adm");
+  };
+
+  window.saveAdminEditedFamily = async function(originalHeadId) {
+    const data = collectFamilyForm("adm");
+    if (!data.headName || data.headId.length < 5) return toast("أدخل اسم رب الأسرة ورقم الهوية");
+    const dups = findDuplicateIds(data, originalHeadId || data.headId);
+    if (dups.length && !confirm("تحذير تكرار هويات:\n" + dups.join("\n") + "\n\nهل تريد الحفظ على أي حال؟")) return;
+
+    try {
+      const famRef = doc(db, "families", data.headId);
+      const oldSnap = await getDoc(famRef);
+      const base = oldSnap.exists() ? oldSnap.data() : { password: "1234", mustChangePassword: true, createdAt: Date.now() };
+      await setDoc(famRef, { ...base, ...data, updatedAt: Date.now() });
+      if (originalHeadId && originalHeadId !== data.headId) {
+        await deleteDoc(doc(db, "families", originalHeadId));
+      }
+      closeModal();
+      toast("تم حفظ ملف الأسرة بنجاح");
+      await refreshAllAdminData();
+    } catch (err) {
+      toast("خطأ في الحفظ: " + err.message);
+    }
+  };
+
+  window.resetFamilyPassword = async function(headId) {
+    if (!confirm("هل تريد إعادة كلمة مرور هذه الأسرة إلى 1234 وإجبارها على التغيير عند الدخول القادم؟")) return;
+    await updateDoc(doc(db, "families", headId), { password: "1234", mustChangePassword: true });
+    toast("تمت إعادة كلمة المرور إلى 1234");
+  };
+
+  window.deleteFamily = async function(headId) {
+    if (!confirm("هل أنت متأكد من حذف ملف هذه الأسرة نهائياً؟")) return;
+    await deleteDoc(doc(db, "families", headId));
+    toast("تم حذف الأسرة");
+    await refreshAllAdminData();
+  };
+
+  // ================= SMART FILTER & CUSTOM EXCEL EXPORT =================
+  const IND_COLUMNS = [
+    { key: "memberName", label: "اسم الفرد", def: true },
+    { key: "memberId", label: "رقم هوية الفرد", def: true },
+    { key: "relation", label: "صلة القرابة", def: true },
+    { key: "gender", label: "الجنس", def: true },
+    { key: "dob", label: "تاريخ الميلاد", def: false },
+    { key: "age", label: "العمر", def: true },
+    { key: "health", label: "الحالة الصحية", def: false },
+    { key: "headName", label: "اسم رب الأسرة", def: true },
+    { key: "headId", label: "هوية رب الأسرة", def: true },
+    { key: "phone", label: "رقم الجوال", def: true },
+    { key: "altPhone", label: "الجوال البديل", def: false },
+    { key: "housing", label: "نوع السكن", def: false },
+    { key: "tentNumber", label: "الخيمة/القطاع", def: false },
+    { key: "socialStatus", label: "الحالة الاجتماعية", def: false }
+  ];
+
+  const FAM_COLUMNS = [
+    { key: "headName", label: "اسم رب الأسرة رباعي", def: true },
+    { key: "headId", label: "رقم الهوية", def: true },
+    { key: "headGender", label: "الجنس", def: true },
+    { key: "socialStatus", label: "الحالة الاجتماعية", def: true },
+    { key: "phone", label: "رقم الجوال", def: true },
+    { key: "altPhone", label: "الجوال البديل", def: true },
+    { key: "totalCount", label: "عدد الأفراد", def: true },
+    { key: "housing", label: "نوع السكن", def: true },
+    { key: "tentNumber", label: "الخيمة/القطاع", def: false },
+    { key: "wifeName", label: "اسم الزوجة", def: false },
+    { key: "wifeId", label: "هوية الزوجة", def: false },
+    { key: "specials", label: "الحالات الخاصة", def: true },
+    { key: "governorate", label: "المحافظة الأصلية", def: false },
+    { key: "originalAddress", label: "العنوان الأصلي", def: false }
+  ];
+
+  window.updateExportUI = function() {
+    const mode = document.getElementById("expMode").value;
+    document.querySelectorAll(".exp-ind-only").forEach(el => el.classList.toggle("hidden", mode !== "individuals"));
+    document.querySelectorAll(".exp-fam-only").forEach(el => el.classList.toggle("hidden", mode !== "families"));
+    const cols = mode === "individuals" ? IND_COLUMNS : FAM_COLUMNS;
+    document.getElementById("expColumnsBox").innerHTML = cols.map(c => `
+      <label class="check-chip"><input type="checkbox" class="exp-col-chk" value="${c.key}" ${c.def ? 'checked' : ''}> ${c.label}</label>
+    `).join("");
+  };
+
+  function populateAidExcludeDropdown() {
+    const sel = document.getElementById("expExcludeAid");
+    sel.innerHTML = `<option value="">بدون استبعاد</option>` +
+      state.adminDistributions.map(a => `<option value="${a.id}">${escapeHtml(a.title)} (${(a.recipients||[]).length} أسرة)</option>`).join("");
+  }
+
+  window.runFilterPreview = function() {
+    const mode = document.getElementById("expMode").value;
+    const excludeAidId = document.getElementById("expExcludeAid").value;
+    const excludedSet = new Set(excludeAidId ? (state.adminDistributions.find(a => a.id === excludeAidId)?.recipients || []) : []);
+    const social = document.getElementById("expSocial").value;
+    const housing = document.getElementById("expHousing").value;
+    const special = document.getElementById("expSpecial").value;
+
+    const selectedCols = [...document.querySelectorAll(".exp-col-chk:checked")].map(c => c.value);
+    const colMeta = mode === "individuals" ? IND_COLUMNS : FAM_COLUMNS;
+    const activeCols = colMeta.filter(c => selectedCols.includes(c.key));
+    if (!activeCols.length) return toast("اختر عموداً واحداً على الأقل");
+
+    const rows = [];
+
+    state.adminFamilies.forEach(fam => {
+      if (excludedSet.has(fam.headId)) return;
+      if (social) {
+        if (social === "أرامل ومهجورات") {
+          if (fam.socialStatus !== "أرمل / أرملة" && fam.socialStatus !== "مهجورة") return;
+        } else if (fam.socialStatus !== social) return;
+      }
+      if (housing) {
+        if (housing === "خيمة" && fam.housingType === "بيت") return;
+        if (housing === "بيت" && fam.housingType !== "بيت") return;
+        if (housing === "بيت-ملك" && !(fam.housingType === "بيت" && fam.houseOwnership === "ملك")) return;
+        if (housing === "بيت-مستأجر" && !(fam.housingType === "بيت" && fam.houseOwnership === "مستأجر")) return;
+      }
+
+      if (mode === "families") {
+        const minS = document.getElementById("expSizeMin").value;
+        const maxS = document.getElementById("expSizeMax").value;
+        const sz = Number(fam.totalCount || (fam.members||[]).length);
+        if (minS !== "" && sz < Number(minS)) return;
+        if (maxS !== "" && sz > Number(maxS)) return;
+        if (special === "disability" && !fam.hasDisability) return;
+        if (special === "chronic" && !fam.hasChronic) return;
+        if (special === "pregnant" && !fam.hasPregnantNursing) return;
+        if (special === "orphan" && !fam.hasOrphans) return;
+        if (special === "femaleHeaded" && !fam.femaleHeaded) return;
+
+        const wife = (fam.members || []).find(m => m.relation === "زوجة");
+        const spList = [];
+        if (fam.femaleHeaded) spList.push("تعيلها امرأة");
+        if (fam.hasDisability) spList.push("إعاقة");
+        if (fam.hasChronic) spList.push("أمراض مزمنة");
+        if (fam.hasPregnantNursing) spList.push("حامل/مرضع");
+        if (fam.hasOrphans) spList.push("أيتام");
+
+        rows.push({
+          headName: fam.headName, headId: fam.headId, headGender: fam.headGender,
+          socialStatus: fam.socialStatus, phone: fam.phone, altPhone: fam.altPhone,
+          totalCount: sz, housing: housingLabel(fam), tentNumber: fam.tentNumber || "",
+          wifeName: wife?.name || "", wifeId: wife?.id || "",
+          specials: spList.join("، ") || "لا يوجد",
+          governorate: fam.governorate || "", originalAddress: fam.originalAddress || ""
+        });
+      } else {
+        const minA = document.getElementById("expAgeMin").value;
+        const maxA = document.getElementById("expAgeMax").value;
+        const gen = document.getElementById("expGender").value;
+        if (special === "femaleHeaded" && !fam.femaleHeaded) return;
+
+        (fam.members || []).forEach(m => {
+          const ageObj = calcAgeObj(m.dob);
+          if (minA !== "" && (ageObj.years === null || ageObj.years < Number(minA))) return;
+          if (maxA !== "" && (ageObj.years === null || ageObj.years > Number(maxA))) return;
+          if (gen && m.gender !== gen) return;
+          if (special === "disability" && m.health !== "ذوي إعاقة") return;
+          if (special === "chronic" && m.health !== "مرض مزمن") return;
+          if (special === "pregnant" && m.health !== "حامل / مرضع") return;
+          if (special === "orphan" && m.health !== "يتيم") return;
+
+          rows.push({
+            memberName: m.name || "-", memberId: m.id || "-", relation: m.relation || "-",
+            gender: m.gender || "-", dob: m.dob || "-", age: ageObj.text, health: m.health || "سليم",
+            headName: fam.headName, headId: fam.headId, phone: fam.phone, altPhone: fam.altPhone,
+            housing: housingLabel(fam), tentNumber: fam.tentNumber || "", socialStatus: fam.socialStatus || ""
+          });
+        });
+      }
+    });
+
+    state.lastExportRows = rows;
+    state.lastExportCols = activeCols;
+
+    document.getElementById("expResultCount").textContent = rows.length;
+    document.getElementById("expPreviewHead").innerHTML = `<th>#</th>` + activeCols.map(c => `<th>${c.label}</th>`).join("");
+    document.getElementById("expPreviewBody").innerHTML = rows.length
+      ? rows.slice(0, 150).map((r, i) => `<tr><td>${i + 1}</td>` + activeCols.map(c => `<td>${escapeHtml(r[c.key] ?? '')}</td>`).join("") + `</tr>`).join("")
+      : `<tr><td colspan="${activeCols.length + 1}" class="text-muted">لا توجد بيانات مطابقة لشروط الفلترة</td></tr>`;
+  };
+
+  window.exportFilteredToExcel = function() {
+    if (!state.lastExportRows.length) {
+      runFilterPreview();
+      if (!state.lastExportRows.length) return toast("لا توجد نتائج لتصديرها");
+    }
+    const sheetData = state.lastExportRows.map((r, i) => {
+      const obj = { "م": i + 1 };
+      state.lastExportCols.forEach(c => { obj[c.label] = r[c.key] ?? ""; });
+      return obj;
+    });
+    const ws = XLSX.utils.json_to_sheet(sheetData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "كشف مخيم شمس 2");
+    XLSX.writeFile(wb, `كشف_مخيم_شمس2_${new Date().toISOString().slice(0,10)}.xlsx`);
+    toast("تم تحميل ملف الإكسل بنجاح");
+  };
+
+  // ================= AID DISTRIBUTIONS =================
+  window.createAidCampaign = async function() {
+    const title = document.getElementById("aidTitle").value.trim();
+    const date = document.getElementById("aidDate").value;
+    const donor = document.getElementById("aidDonor").value.trim();
+    if (!title) return toast("اكتب اسم المساعدة / الحملة");
+    await addDoc(collection(db, "distributions"), { title, date, donor, recipients: [], createdAt: Date.now() });
+    document.getElementById("aidTitle").value = "";
+    document.getElementById("aidDonor").value = "";
+    toast("تم إنشاء حملة التوزيع");
+    await refreshAllAdminData();
+  };
+
+  function renderAidCampaigns() {
+    const box = document.getElementById("aidCampaignsList");
+    if (!state.adminDistributions.length) {
+      box.innerHTML = `<p class="text-muted">لم يتم تسجيل حملات توزيع بعد.</p>`;
+      return;
+    }
+    box.innerHTML = state.adminDistributions.map(a => `
+      <div class="member-card" style="background:#fff;">
+        <div class="member-head">
+          <span>📦 ${escapeHtml(a.title)} (${escapeHtml(a.date || '')})</span>
+          <span class="badge badge-green">استلم: ${(a.recipients || []).length} أسرة</span>
+        </div>
+        <div class="text-muted mb-2">${a.donor ? 'الجهة: ' + escapeHtml(a.donor) : ''}</div>
+        <div class="flex-row">
+          <button class="btn btn-sm btn-primary" onclick="openAidRecipientsModal('${a.id}')">توثيق المستلمين</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteAidCampaign('${a.id}')">حذف الحملة</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  window.openAidRecipientsModal = function(aidId) {
+    const camp = state.adminDistributions.find(a => a.id === aidId);
+    if (!camp) return;
+    const recSet = new Set(camp.recipients || []);
+    openModal(`توثيق الاستلام: ${camp.title}`, `
+      <input type="text" id="aidSearch" placeholder="ابحث بالاسم أو الهوية..." oninput="filterAidModalRows()" class="mb-2" />
+      <div id="aidModalList" style="max-height:55vh;overflow-y:auto;">
+        ${state.adminFamilies.map(f => `
+          <label class="check-chip" data-aid-item="${escapeHtml(f.headName + ' ' + f.headId)}" style="width:100%;margin-bottom:6px;justify-content:space-between;">
+            <span><input type="checkbox" class="aid-chk" value="${f.headId}" ${recSet.has(f.headId) ? 'checked' : ''}> <strong>${escapeHtml(f.headName)}</strong> (${f.headId})</span>
+            <span class="text-muted">${f.totalCount || 1} أفراد</span>
+          </label>
+        `).join("")}
+      </div>
+      <button class="btn btn-success btn-block mt-3" onclick="saveAidRecipients('${aidId}')">حفظ كشف المستلمين</button>
+    `);
+  };
+
+  window.filterAidModalRows = function() {
+    const q = document.getElementById("aidSearch").value.trim().toLowerCase();
+    document.querySelectorAll("#aidModalList [data-aid-item]").forEach(el => {
+      el.classList.toggle("hidden", !el.dataset.aidItem.toLowerCase().includes(q));
+    });
+  };
+
+  window.saveAidRecipients = async function(aidId) {
+    const ids = [...document.querySelectorAll(".aid-chk:checked")].map(c => c.value);
+    await updateDoc(doc(db, "distributions", aidId), { recipients: ids });
+    closeModal();
+    toast(`تم حفظ ${ids.length} أسرة مستلمة`);
+    await refreshAllAdminData();
+  };
+
+  window.deleteAidCampaign = async function(aidId) {
+    if (!confirm("حذف سجل هذه الحملة؟")) return;
+    await deleteDoc(doc(db, "distributions", aidId));
+    await refreshAllAdminData();
+  };
+
+  // ================= EXCEL IMPORTER (TAILORED FOR مخيم شمس 2 كامل.xlsx) =================
+  window.importCampExcel = async function() {
+    const file = document.getElementById("excelFileInput").files[0];
+    if (!file) return toast("اختر ملف الإكسل أولاً");
+
+    const btn = document.getElementById("btnImportExcel");
+    const progWrap = document.getElementById("importProgressWrap");
+    const progText = document.getElementById("importProgressText");
+    const progFill = document.getElementById("importProgressFill");
+    btn.disabled = true;
+    progWrap.classList.remove("hidden");
+
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+      // Detect if row 1 is sub-header ("ذكر"/"أنثى") as in BLDA sheet
+      let startIdx = 1;
+      if (rows[1] && rows[1].some(c => String(c).trim() === "ذكر" || String(c).trim() === "أنثى")) {
+        startIdx = 2;
+      }
+
+      const toUpload = [];
+      for (let i = startIdx; i < rows.length; i++) {
+        const r = rows[i];
+        const headName = String(r[1] || "").trim();
+        const headId = cleanId(r[2]);
+        if (!headName || headId.length < 6) continue;
+
+        const headGender = normalizeGender(r[3]);
+        const socialStatus = normalizeSocial(r[4]);
+        const phone = cleanPhone(r[5]);
+        const altPhone = cleanPhone(r[6]);
+        const wife1Name = String(r[7] || "").trim();
+        const wife1Id = cleanId(r[8]);
+        const wife2Name = String(r[9] || "").trim();
+        const wife2Id = cleanId(r[10]);
+        const totalCount = Math.max(1, Number(r[11] || 1));
+
+        const members = [
+          { name: headName, id: headId, relation: "رب الأسرة", gender: headGender, dob: "", health: "سليم" }
+        ];
+        if (wife1Name && wife1Name !== "0" && !wife1Name.includes("لا يوجد")) {
+          members.push({ name: wife1Name, id: wife1Id, relation: "زوجة", gender: "أنثى", dob: "", health: "سليم" });
+        }
+        if (wife2Name && wife2Name !== "0" && !wife2Name.includes("لا يوجد")) {
+          members.push({ name: wife2Name, id: wife2Id, relation: "زوجة ثانية", gender: "أنثى", dob: "", health: "سليم" });
+        }
+
+        const importedBrackets = {
+          "0-2": { m: Number(r[12] || 0), f: Number(r[13] || 0) },
+          "3-5": { m: Number(r[14] || 0), f: Number(r[15] || 0) },
+          "6-18": { m: Number(r[16] || 0), f: Number(r[17] || 0) },
+          "19-60": { m: Number(r[18] || 0), f: Number(r[19] || 0) },
+          "60+": { m: Number(r[20] || 0), f: Number(r[21] || 0) }
+        };
+
+        const femaleHeadedRaw = String(r[25] || "").trim();
+        const femaleHeaded = femaleHeadedRaw === "نعم" || femaleHeadedRaw === "1";
+
+        toUpload.push({
+          headId,
+          headName,
+          headGender,
+          headDob: "",
+          socialStatus,
+          phone,
+          altPhone,
+          housingType: "خيمة",
+          houseOwnership: "",
+          tentNumber: "",
+          currentAddress: String(r[26] || "الزوايدة / مخيم شمس 2").trim(),
+          originalAddress: String(r[27] || "").trim(),
+          governorate: String(r[28] || "شمال غزة").trim(),
+          hasDisability: Number(r[22] || 0) > 0,
+          hasChronic: Number(r[23] || 0) > 0,
+          hasPregnantNursing: Number(r[24] || 0) > 0,
+          hasOrphans: false,
+          femaleHeaded,
+          totalCount,
+          members,
+          importedBrackets,
+          password: "1234",
+          mustChangePassword: true,
+          updatedAt: Date.now()
+        });
+      }
+
+      if (!toUpload.length) {
+        toast("لم يتم العثور على صفوف أسر صالحة داخل الملف");
+        return;
+      }
+
+      let done = 0;
+      for (const fam of toUpload) {
+        const ref = doc(db, "families", fam.headId);
+        const ex = await getDoc(ref);
+        if (ex.exists()) {
+          // Keep existing password if already set
+          fam.password = ex.data().password || "1234";
+          fam.mustChangePassword = ex.data().mustChangePassword !== false;
+        }
+        await setDoc(ref, fam, { merge: true });
+        done++;
+        const pct = Math.round((done / toUpload.length) * 100);
+        progFill.style.width = pct + "%";
+        progText.textContent = `تم رفع ${done} من ${toUpload.length} أسرة (${pct}%)...`;
+      }
+
+      toast(`تم استيراد ${done} أسرة بنجاح إلى سحابة Firebase!`);
+      await refreshAllAdminData();
+    } catch (err) {
+      console.error(err);
+      toast("خطأ أثناء قراءة أو رفع الملف: " + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  window.seedDemoFamilies = async function() {
+    if (!confirm("سيتم إضافة 4 أسر تجريبية للاختبار (هويات 900000001 إلى 900000004). متابعة؟")) return;
+    const demos = [
+      {
+        headId: "900000001", headName: "أحمد محمود سليم أبو عيطة", headGender: "ذكر", headDob: "1986-04-12",
+        socialStatus: "متزوج / متزوجة", phone: "0599111222", altPhone: "0597000111",
+        housingType: "خيمة", houseOwnership: "", tentNumber: "خيمة 14", governorate: "شمال غزة", originalAddress: "مخيم جباليا",
+        femaleHeaded: false, hasDisability: false, hasChronic: false, hasPregnantNursing: true, hasOrphans: false,
+        totalCount: 7, password: "1234", mustChangePassword: true,
+        members: [
+          { name: "أحمد محمود سليم أبو عيطة", id: "900000001", relation: "رب الأسرة", gender: "ذكر", dob: "1986-04-12", health: "سليم" },
+          { name: "فاطمة علي حسن أبو عيطة", id: "900000011", relation: "زوجة", gender: "أنثى", dob: "1990-07-20", health: "حامل / مرضع" },
+          { name: "محمود أحمد محمود أبو عيطة", id: "400000001", relation: "ابن", gender: "ذكر", dob: "2016-03-10", health: "سليم" },
+          { name: "سارة أحمد محمود أبو عيطة", id: "400000002", relation: "ابنة", gender: "أنثى", dob: "2018-09-15", health: "سليم" },
+          { name: "عمر أحمد محمود أبو عيطة", id: "400000003", relation: "ابن", gender: "ذكر", dob: "2020-01-05", health: "سليم" },
+          { name: "لين أحمد محمود أبو عيطة", id: "400000004", relation: "ابنة", gender: "أنثى", dob: "2022-11-22", health: "سليم" },
+          { name: "آدم أحمد محمود أبو عيطة", id: "400000005", relation: "ابن", gender: "ذكر", dob: "2025-10-01", health: "سليم" }
+        ]
+      },
+      {
+        headId: "900000002", headName: "مريم خالد عبد الله النجار", headGender: "أنثى", headDob: "1988-02-14",
+        socialStatus: "أرمل / أرملة", phone: "0599222333", altPhone: "",
+        housingType: "خيمة", houseOwnership: "", tentNumber: "خيمة 22", governorate: "غزة", originalAddress: "الشجاعية",
+        femaleHeaded: true, hasDisability: false, hasChronic: false, hasPregnantNursing: false, hasOrphans: true,
+        totalCount: 3, password: "1234", mustChangePassword: true,
+        members: [
+          { name: "مريم خالد عبد الله النجار", id: "900000002", relation: "رب الأسرة", gender: "أنثى", dob: "1988-02-14", health: "سليم" },
+          { name: "يوسف محمد النجار", id: "400000010", relation: "ابن", gender: "ذكر", dob: "2017-05-12", health: "يتيم" },
+          { name: "نور محمد النجار", id: "400000011", relation: "ابنة", gender: "أنثى", dob: "2020-08-03", health: "يتيم" }
+        ]
+      },
+      {
+        headId: "900000003", headName: "هدى سعيد محمد المصري", headGender: "أنثى", headDob: "1991-11-05",
+        socialStatus: "مهجورة", phone: "0599333444", altPhone: "",
+        housingType: "بيت", houseOwnership: "مستأجر", tentNumber: "", governorate: "شمال غزة", originalAddress: "بيت لاهيا",
+        femaleHeaded: true, hasDisability: false, hasChronic: true, hasPregnantNursing: false, hasOrphans: false,
+        totalCount: 2, password: "1234", mustChangePassword: true,
+        members: [
+          { name: "هدى سعيد محمد المصري", id: "900000003", relation: "رب الأسرة", gender: "أنثى", dob: "1991-11-05", health: "مرض مزمن" },
+          { name: "كريم طارق المصري", id: "400000020", relation: "ابن", gender: "ذكر", dob: "2019-06-18", health: "سليم" }
+        ]
+      },
+      {
+        headId: "900000004", headName: "سلوى إبراهيم حسن عودة", headGender: "أنثى", headDob: "1984-09-30",
+        socialStatus: "لم يسبق لها الزواج", phone: "0599444555", altPhone: "",
+        housingType: "بيت", houseOwnership: "ملك", tentNumber: "", governorate: "الوسطى", originalAddress: "الزوايدة",
+        femaleHeaded: true, hasDisability: true, hasChronic: false, hasPregnantNursing: false, hasOrphans: false,
+        totalCount: 1, password: "1234", mustChangePassword: true,
+        members: [
+          { name: "سلوى إبراهيم حسن عودة", id: "900000004", relation: "رب الأسرة", gender: "أنثى", dob: "1984-09-30", health: "ذوي إعاقة" }
+        ]
+      }
+    ];
+    for (const d of demos) {
+      await setDoc(doc(db, "families", d.headId), d, { merge: true });
+    }
+    toast("تمت إضافة 4 أسر تجريبية بنجاح");
+    await refreshAllAdminData();
+  };
+
+  // ================= BACKUPS & ADMIN PASSWORD =================
+  window.exportFullCampExcel = function() {
+    const rows = state.adminFamilies.map((f, i) => ({
+      "م": i + 1,
+      "اسم رب الأسرة": f.headName,
+      "رقم الهوية": f.headId,
+      "الجنس": f.headGender,
+      "الحالة الاجتماعية": f.socialStatus,
+      "رقم الجوال": f.phone,
+      "الجوال البديل": f.altPhone,
+      "عدد الأفراد": f.totalCount,
+      "نوع السكن": housingLabel(f),
+      "الخيمة/القطاع": f.tentNumber || "",
+      "تعيلها امرأة": f.femaleHeaded ? "نعم" : "لا",
+      "إعاقة": f.hasDisability ? "نعم" : "لا",
+      "أمراض مزمنة": f.hasChronic ? "نعم" : "لا",
+      "حامل/مرضع": f.hasPregnantNursing ? "نعم" : "لا",
+      "المحافظة الأصلية": f.governorate || "",
+      "العنوان الأصلي": f.originalAddress || ""
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "مخيم شمس 2");
+    XLSX.writeFile(wb, `نسخة_مخيم_شمس2_${new Date().toISOString().slice(0,10)}.xlsx`);
+  };
+
+  window.downloadJsonBackup = function() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      families: state.adminFamilies,
+      requests: state.adminRequests,
+      distributions: state.adminDistributions
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `shams2_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  };
+
+  window.changeAdminPassword = async function() {
+    const p = document.getElementById("newAdminPass").value.trim();
+    if (p.length < 4) return toast("اختر كلمة مرور من 4 خانات على الأقل");
+    await setDoc(doc(db, "settings", "config"), { adminPassword: p }, { merge: true });
+    state.adminPassword = p;
+    document.getElementById("newAdminPass").value = "";
+    toast("تم تغيير كلمة مرور المدير بنجاح");
+  };
+
+  initApp();
+</script>
+</body>
+</html>
