@@ -344,7 +344,7 @@
         <button class="btn btn-primary btn-block" id="btnResidentLogin" onclick="residentLogin()">دخول إلى ملف الأسرة</button>
       <div class="mt-2" style="text-align:center;">
         <button class="btn btn-sm btn-outline" onclick="openForgotPasswordModal()">نسيت كلمة المرور؟ تغييرها بإذن من المدير</button>
-        <div class="text-muted mt-2" style="font-size:12px;">لو نسيت كلمة مرورك، اطلب من المدير يعطيك إذن تغيير، وبعدها غيّرها من هنا بدون ما تعرف القديمة.</div>
+        <div class="text-muted mt-2" style="font-size:12px;">من خارج اللوحة: لو نسيت كلمة مرورك، أرسل طلب إذن للمدير من هنا، وبعد ما يوافق المدير غيّرها من نفس المكان بدون ما تعرف القديمة.</div>
       </div>
       </div>
     </div>
@@ -405,6 +405,7 @@
       </div>
       <div id="resRequestBanner"></div>
       <div id="resCooldownBanner"></div>
+      <div id="resEditPermBanner"></div>
       <div class="grid grid-4 grid-2-mobile">
         <div class="stat-box"><div class="stat-num" id="resStatCount">0</div><div class="stat-label">إجمالي الأفراد</div></div>
         <div class="stat-box"><div class="stat-num" id="resStatHousing">-</div><div class="stat-label">نوع السكن</div></div>
@@ -434,6 +435,8 @@
 
       <div class="mt-3">
         <button class="btn btn-primary btn-block" id="btnSendEditReq" onclick="submitResidentEditRequest()">إرسال طلب التعديل لمدير المخيم</button>
+        <button class="btn btn-block mt-2 hidden" style="background:#f59e0b;color:#fff;" id="btnRequestEditPerm" onclick="sendEditPermissionRequest()">🔓 طلب إذن للسماح بتعديل البيانات</button>
+        <div id="resEditPermHint" class="text-muted mt-2 hidden" style="font-size:12px; text-align:center;">من داخل لوحة الأسرة: لو عدّلت قبل هيك أو لسه ما خلصت مهلة الـ 7 أيام، أرسل طلب إذن للمدير، وبعد ما يوافق بتقدر تبعت طلب تعديل جديد فوراً بدون ما تستنى.</div>
       </div>
     </div>
   </div>
@@ -468,7 +471,7 @@
     <div id="admTab_requests" class="hidden">
       <div class="card">
         <div class="card-title">
-          <span>طلبات التعديل والتسجيل الجديد</span>
+          <span>طلبات التعديل والتسجيل وطلبات الإذن</span>
           <div class="flex-row">
             <select id="reqFilterStatus" style="width:auto;" onchange="renderAdminRequests()">
               <option value="pending">قيد المراجعة</option>
@@ -1422,6 +1425,25 @@
           }
         }
       }
+      // --- طلبات الإذن من داخل لوحة الأسرة ---
+      const permBtn = document.getElementById("btnRequestEditPerm");
+      const permHint = document.getElementById("resEditPermHint");
+      const permBanner = document.getElementById("resEditPermBanner");
+      const pendingEditPerm = myReqs.find(r => r.type === "edit_permission_request" && r.status === "pending");
+      const approvedEditPerm = myReqs.find(r => r.type === "edit_permission_request" && r.status === "approved" && fam.allowEditNow === true);
+      if (fam.allowEditNow === true) {
+        if (permBanner) permBanner.innerHTML = `<div class="alert alert-success">🔓 عندك إذن تعديل فوري من المدير - بتقدر تبعت طلب تعديل الآن بدون ما تستنى 7 أيام. الإذن لمرة واحدة.</div>`;
+        if (permBtn) permBtn.classList.add("hidden");
+        if (permHint) permHint.classList.add("hidden");
+      } else if (pendingEditPerm) {
+        if (permBanner) permBanner.innerHTML = `<div class="alert alert-warn"><strong>طلب إذن تعديل:</strong> أرسلت طلب إذن للسماح بتعديل البيانات ولسه قيد المراجعة عند المدير. بعد موافقته بتقدر تبعت طلب تعديل فوراً.</div>`;
+        if (permBtn) permBtn.classList.add("hidden");
+        if (permHint) permHint.classList.add("hidden");
+      } else {
+        if (permBanner) permBanner.innerHTML = "";
+        if (permBtn) permBtn.classList.remove("hidden");
+        if (permHint) permHint.classList.remove("hidden");
+      }
     } catch (err) {
       console.error(err);
     }
@@ -1797,7 +1819,7 @@
   };
   window.openForgotPasswordModal = function(){
     openModal('نسيت كلمة المرور', `
-      <div class="alert alert-info">لو نسيت كلمة مرورك، اطلب من المدير يعطيك <strong>إذن تغيير كلمة المرور</strong> أولاً، وبعدها ادخل هويتك ورقم جوالك المسجل وغيّرها هنا بدون ما تعرف القديمة.</div>
+      <div class="alert alert-info"><strong>من خارج اللوحة:</strong> هون بتبعت <strong>طلب إذن تغيير كلمة المرور</strong> للمدير، والمدير بيشوف طلبك في لوحة الطلبات وبيوافق عليه. بعد الموافقة بترجع لهون وبتغيّرها بدون ما تعرف القديمة.</div>
       <div class="form-group"><label>رقم هوية رب الأسرة</label><input type="tel" id="forgotId" placeholder="مثال: 900963257" /></div>
       <div class="form-group mt-2"><label>رقم الجوال المسجل في المخيم</label><input type="tel" id="forgotPhone" placeholder="059..." /></div>
       <div id="forgotStep2" class="hidden mt-3">
@@ -1805,9 +1827,44 @@
         <div class="form-group"><label>كلمة مرور جديدة (4 إلى 6 خانات)</label><input type="password" id="forgotPass1" maxlength="6" /></div>
         <div class="form-group mt-2"><label>تأكيد كلمة المرور</label><input type="password" id="forgotPass2" maxlength="6" /></div>
       </div>
-      <button class="btn btn-primary btn-block mt-3" id="forgotBtn" onclick="checkForgotPermission()">تحقق من الإذن</button>
+      <button class="btn btn-block mt-3" style="background:#f59e0b;color:#fff;" id="forgotRequestBtn" onclick="sendPasswordPermissionRequest()">📩 إرسال طلب إذن للمدير لتغيير كلمة المرور</button>
+      <button class="btn btn-primary btn-block mt-2" id="forgotBtn" onclick="checkForgotPermission()">تحقق من الإذن - لو المدير وافق أصلاً</button>
       <button class="btn btn-success btn-block mt-2 hidden" id="forgotSaveBtn" onclick="confirmForgotPassword()">حفظ كلمة المرور الجديدة</button>
+      <div class="text-muted mt-2" style="font-size:12px; text-align:center;">الخطوات: 1) أرسل طلب الإذن من هنا &nbsp;|&nbsp; 2) المدير بيوافق من لوحة الطلبات &nbsp;|&nbsp; 3) ارجع هون واضغط "تحقق من الإذن" وغيّرها - الإذن لمرة واحدة وبينتهي بعد أول استخدام.</div>
     `);
+  };
+  window.sendPasswordPermissionRequest = async function(){
+    const id = document.getElementById('forgotId').value.trim();
+    const phone = document.getElementById('forgotPhone').value.trim();
+    if (!id || !phone) return toast('ادخل رقم الهوية ورقم الجوال أولاً عشان نرسل الطلب');
+    try {
+      const snap = await getDoc(doc(db, "families", id));
+      if (!snap.exists()) return toast('رقم الهوية مش مسجل في المخيم');
+      const fam = snap.data();
+      const phones = [String(fam.phone||'').trim(), String(fam.altPhone||'').trim()];
+      if (!phones.includes(phone)) return toast('رقم الجوال مش مطابق للرقم المسجل في المخيم');
+      if (fam.allowPasswordChange === true) return toast('عندك إذن تغيير أصلاً - اضغط "تحقق من الإذن" وغيّرها مباشرة');
+      const q = query(collection(db, "requests"), where("headId", "==", id), where("type", "==", "password_permission_request"), where("status", "==", "pending"));
+      const existing = await getDocs(q);
+      if (!existing.empty) return toast('أرسلت طلب إذن قبل هيك ولسه قيد المراجعة عند المدير - استنى موافقته');
+      await addDoc(collection(db, "requests"), { type: "password_permission_request", status: "pending", headId: id, headName: fam.headName||'', phone: phone, note: "طلب إذن تغيير كلمة المرور - أُرسل من خارج اللوحة (شاشة نسيت كلمة المرور)", createdAt: Date.now() });
+      await logAudit({ headId: id, headName: fam.headName||'', action: 'password_permission_requested', by: 'الأسرة', note: 'الأسرة أرسلت طلب إذن تغيير كلمة المرور من خارج اللوحة' });
+      toast('تم إرسال طلب إذن تغيير كلمة المرور للمدير - استنى موافقته وبعدها ارجع هون واضغط "تحقق من الإذن"');
+    } catch(e){ toast('خطأ: ' + e.message); }
+  };
+  window.sendEditPermissionRequest = async function(){
+    const fam = state.currentFamily;
+    if (!fam) return toast('ادخل على ملف أسرتك أولاً');
+    try {
+      if (fam.allowEditNow === true) return toast('عندك إذن تعديل فوري أصلاً - بتقدر تبعت طلب تعديل الآن');
+      const q = query(collection(db, "requests"), where("headId", "==", fam.headId), where("type", "==", "edit_permission_request"), where("status", "==", "pending"));
+      const existing = await getDocs(q);
+      if (!existing.empty) return toast('أرسلت طلب إذن تعديل قبل هيك ولسه قيد المراجعة عند المدير');
+      await addDoc(collection(db, "requests"), { type: "edit_permission_request", status: "pending", headId: fam.headId, headName: fam.headName||'', phone: fam.phone||'', note: "طلب إذن للسماح بتعديل البيانات - أُرسل من داخل لوحة الأسرة (تجاوز مهلة 7 أيام لمرة واحدة)", createdAt: Date.now() });
+      await logAudit({ headId: fam.headId, headName: fam.headName||'', action: 'edit_permission_requested', by: 'الأسرة', note: 'الأسرة أرسلت طلب إذن للسماح بتعديل البيانات من داخل لوحة الأسرة' });
+      toast('تم إرسال طلب إذن تعديل البيانات للمدير - بعد موافقته بتقدر تبعت طلب تعديل فوراً بدون ما تستنى 7 أيام');
+      await openResidentPortal();
+    } catch(e){ toast('خطأ: ' + e.message); }
   };
   window.checkForgotPermission = async function(){
     const id = document.getElementById('forgotId').value.trim();
@@ -1856,6 +1913,27 @@
     }
 
     box.innerHTML = list.map(r => {
+      const statusBadge0 = r.status === "pending" ? `<span class="badge badge-amber">قيد المراجعة</span>` : r.status === "approved" ? `<span class="badge badge-green">معتمد</span>` : `<span class="badge badge-red">مرفوض</span>`;
+      if (r.type === "password_permission_request") {
+        return `
+        <div class="member-card" style="background:#fffbeb; border:1px solid #f59e0b;">
+          <div class="member-head"><span>🔑 طلب إذن تغيير كلمة المرور - من خارج اللوحة: ${escapeHtml(r.headName||'')} (${escapeHtml(r.headId)})</span>${statusBadge0}</div>
+          <div class="text-muted mb-2">التاريخ: ${new Date(r.createdAt).toLocaleString('ar-EG')} | الجوال: ${escapeHtml(r.phone||'-')} | ملاحظة: ${escapeHtml(r.note||'')}</div>
+          <div class="alert alert-info">الأسرة أرسلت طلب إذن من شاشة "نسيت كلمة المرور" (من خارج اللوحة). لو وافقت، بتقدر تغيّر كلمة مرورها من نفس الشاشة بدون ما تعرف القديمة، والإذن بينتهي بعد أول استخدام.</div>
+          ${r.status === 'rejected' && r.rejectionReason ? `<div class="alert alert-danger mt-2">سبب الرفض: ${escapeHtml(r.rejectionReason)}</div>` : ''}
+          ${r.status === 'pending' ? `<div class="flex-row mt-3"><button class="btn btn-sm btn-success" onclick="approveRequest('${r.id}')">✔ موافقة - إعطاء إذن تغيير كلمة المرور</button><button class="btn btn-sm btn-danger" onclick="rejectRequest('${r.id}')">✖ رفض الطلب</button></div>` : ''}
+        </div>`;
+      }
+      if (r.type === "edit_permission_request") {
+        return `
+        <div class="member-card" style="background:#fffbeb; border:1px solid #f59e0b;">
+          <div class="member-head"><span>🔓 طلب إذن للسماح بتعديل البيانات - من داخل لوحة الأسرة: ${escapeHtml(r.headName||'')} (${escapeHtml(r.headId)})</span>${statusBadge0}</div>
+          <div class="text-muted mb-2">التاريخ: ${new Date(r.createdAt).toLocaleString('ar-EG')} | الجوال: ${escapeHtml(r.phone||'-')} | ملاحظة: ${escapeHtml(r.note||'')}</div>
+          <div class="alert alert-info">الأسرة أرسلت طلب إذن من داخل لوحة الأسرة عشان تعدّل بياناتها بدون ما تستنى مهلة الـ 7 أيام. لو وافقت، بتقدر تبعت طلب تعديل فوراً لمرة واحدة.</div>
+          ${r.status === 'rejected' && r.rejectionReason ? `<div class="alert alert-danger mt-2">سبب الرفض: ${escapeHtml(r.rejectionReason)}</div>` : ''}
+          ${r.status === 'pending' ? `<div class="flex-row mt-3"><button class="btn btn-sm btn-success" onclick="approveRequest('${r.id}')">✔ موافقة - إعطاء إذن تعديل فوري</button><button class="btn btn-sm btn-danger" onclick="rejectRequest('${r.id}')">✖ رفض الطلب</button></div>` : ''}
+        </div>`;
+      }
       const nd = r.newData || {};
       const od = r.oldData || null;
       const dups = r.status === "pending" ? findDuplicateIds(nd, r.type === "edit" ? r.headId : null) : [];
@@ -1907,6 +1985,20 @@
     const req = state.adminRequests.find(r => r.id === reqId);
     if (!req) return;
     try {
+      if (req.type === "password_permission_request") {
+        await updateDoc(doc(db, "families", req.headId), { allowPasswordChange: true, allowPasswordChangeAt: Date.now() });
+        await updateDoc(doc(db, "requests", reqId), { status: "approved", reviewedAt: Date.now() });
+        await logAudit({ headId: req.headId, headName: req.headName||'', action: 'password_permission_granted', note: 'المدير وافق على طلب إذن تغيير كلمة المرور (من خارج اللوحة) - الأسرة بتقدر تغيرها من "نسيت كلمة المرور"' });
+        toast("تمت الموافقة - أُعطي إذن تغيير كلمة المرور للأسرة");
+        await refreshAllAdminData(); return;
+      }
+      if (req.type === "edit_permission_request") {
+        await updateDoc(doc(db, "families", req.headId), { allowEditNow: true, allowEditAt: Date.now() });
+        await updateDoc(doc(db, "requests", reqId), { status: "approved", reviewedAt: Date.now() });
+        await logAudit({ headId: req.headId, headName: req.headName||'', action: 'edit_permission_granted', note: 'المدير وافق على طلب إذن تعديل البيانات (من داخل لوحة الأسرة) - تجاوز مهلة 7 أيام لمرة واحدة' });
+        toast("تمت الموافقة - أُعطي إذن تعديل فوري للأسرة");
+        await refreshAllAdminData(); return;
+      }
       const nd = req.newData;
       const famRef = doc(db, "families", nd.headId);
       const oldSnap = await getDoc(famRef);
