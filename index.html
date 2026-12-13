@@ -513,6 +513,20 @@
           <button class="btn btn-sm btn-danger" onclick="exportFamiliesByStatus('not_updated')">⬇ تصدير الحمر Excel</button>
           <button class="btn btn-sm btn-outline" onclick="setFamUpdateFilter('all')">عرض الكل</button>
         </div>
+        <div class="update-counters" style="margin-top:8px;">
+          <div class="counter-card" style="background:#fff7ed;border-color:#fdba74;" onclick="setFamUpdateFilter('res_nazeh')">
+            <div class="counter-num" id="cntNazeh">0</div>
+            <div class="counter-label">🏕️ نازحين - اضغط لعرضهم بس</div>
+          </div>
+          <div class="counter-card" style="background:#eff6ff;border-color:#93c5fd;" onclick="setFamUpdateFilter('res_muqeem')">
+            <div class="counter-num" id="cntMuqeem">0</div>
+            <div class="counter-label">🏠 مقيمين - اضغط لعرضهم بس</div>
+          </div>
+        </div>
+        <div class="flex-row mb-2" style="margin-top:8px;">
+          <button class="btn btn-sm" style="background:#ea580c;color:#fff;" onclick="exportFamiliesByResidency('نازح')">⬇ تحميل كشف النازحين لحال Excel</button>
+          <button class="btn btn-sm" style="background:#2563eb;color:#fff;" onclick="exportFamiliesByResidency('مقيم')">⬇ تحميل كشف المقيمين لحال Excel</button>
+        </div>
         <div class="grid grid-2 mb-2">
           <input type="text" id="famSearchInput" placeholder="بحث بالاسم، رقم الهوية، الجوال، أو الخيمة..." oninput="renderAdminFamiliesTable()" />
           <select id="famQuickFilter" onchange="renderAdminFamiliesTable()">
@@ -530,6 +544,8 @@
             <option value="disability">ذوي إعاقة</option>
             <option value="chronic">أمراض مزمنة</option>
             <option value="pregnant">حامل / مرضع</option>
+            <option value="res_nazeh">🏕️ نازحين فقط</option>
+            <option value="res_muqeem">🏠 مقيمين فقط</option>
           </select>
         </div>
         <div class="table-wrap">
@@ -587,6 +603,14 @@
         </div>
 
         <div class="grid grid-4 mt-2">
+          <div class="form-group">
+            <label>التصنيف - نازح / مقيم</label>
+            <select id="expResidency">
+              <option value="">الكل - نازحين ومقيمين</option>
+              <option value="نازح">🏕️ نازحين فقط</option>
+              <option value="مقيم">🏠 مقيمين فقط</option>
+            </select>
+          </div>
           <div class="form-group">
             <label>نوع السكن</label>
             <select id="expHousing">
@@ -918,6 +942,7 @@
       houseOwnership: "ملك",
       tentNumber: "",
       originalAddress: "",
+      residencyType: "نازح",
       governorate: "شمال غزة",
       currentAddress: "محافظة الوسطى / الزوايدة / شارع الشاليهات / مخيم شمس 2",
       femaleHeaded: false,
@@ -996,6 +1021,21 @@
         <div class="form-group">
           <label>رقم الخيمة / القطاع (إن وجد)</label>
           <input type="text" id="${prefix}_tentNumber" value="${escapeHtml(fam.tentNumber || '')}" placeholder="مثال: قطاع أ - خيمة 12" />
+        </div>
+      </div>
+
+      <div class="grid grid-2 mt-2">
+        <div class="form-group">
+          <label>التصنيف * - نازح / مقيم</label>
+          <select id="${prefix}_residencyType">
+            <option value="نازح" ${(fam.residencyType||"نازح") === 'نازح' ? 'selected' : ''}>🏕️ نازح - نزح من بيته بسبب الحرب</option>
+            <option value="مقيم" ${fam.residencyType === 'مقيم' ? 'selected' : ''}>🏠 مقيم - من سكان الزوايدة الأصليين</option>
+          </select>
+          <div class="text-muted" style="font-size:11px;">اختر تصنيف الأسرة: نازح أو مقيم - عشان تقدر تفلترهم وتحمل كشف كل فئة لحال.</div>
+        </div>
+        <div class="form-group">
+          <label>ملاحظة التصنيف (اختياري)</label>
+          <input type="text" value="${fam.residencyType === 'نازح' ? 'نازح في مخيم شمس 2' : fam.residencyType === 'مقيم' ? 'مقيم في الزوايدة' : ''}" readonly style="background:#f8fafc;" />
         </div>
       </div>
 
@@ -1212,6 +1252,7 @@
     const housingType = document.getElementById(`${prefix}_housingType`).value;
     const houseOwnership = housingType === "بيت" ? document.getElementById(`${prefix}_houseOwnership`).value : "";
     const tentNumber = document.getElementById(`${prefix}_tentNumber`).value.trim();
+    const residencyType = document.getElementById(`${prefix}_residencyType`) ? document.getElementById(`${prefix}_residencyType`).value : "نازح";
     const governorate = document.getElementById(`${prefix}_governorate`).value;
     const originalAddress = document.getElementById(`${prefix}_originalAddress`).value.trim();
 
@@ -1241,6 +1282,7 @@
       housingType,
       houseOwnership,
       tentNumber,
+      residencyType,
       governorate,
       originalAddress,
       femaleHeaded: document.getElementById(`${prefix}_femaleHeaded`).checked,
@@ -1573,6 +1615,7 @@
     const totalFamilies = fams.length;
     let totalIndividuals = 0, tents = 0, owned = 0, rented = 0;
     let widowsAbandoned = 0, neverMarried = 0, femaleHeaded = 0, disability = 0, chronic = 0, pregnant = 0;
+    let cntNazehStat = 0, cntMuqeemStat = 0;
     const brackets = { "0-2": { m: 0, f: 0 }, "3-5": { m: 0, f: 0 }, "6-18": { m: 0, f: 0 }, "19-60": { m: 0, f: 0 }, "60+": { m: 0, f: 0 } };
 
     fams.forEach(f => {
@@ -1587,6 +1630,7 @@
       if (f.hasDisability) disability++;
       if (f.hasChronic) chronic++;
       if (f.hasPregnantNursing) pregnant++;
+      if ((f.residencyType || "نازح") === "مقيم") cntMuqeemStat++; else cntNazehStat++;
 
       // Use detailed member DOBs if available, else fallback to imported ageBrackets
       const membersWithDob = (f.members || []).filter(m => m.dob);
@@ -1611,6 +1655,8 @@
       <div class="stat-box"><div class="stat-num">${totalIndividuals}</div><div class="stat-label">إجمالي الأفراد</div></div>
       <div class="stat-box"><div class="stat-num" style="color:var(--danger);">${pending}</div><div class="stat-label">طلبات قيد المراجعة</div></div>
       <div class="stat-box"><div class="stat-num">${widowsAbandoned}</div><div class="stat-label">أرامل ومهجورات</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#ea580c;">${cntNazehStat}</div><div class="stat-label">🏕️ أسر نازحة</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#2563eb;">${cntMuqeemStat}</div><div class="stat-label">🏠 أسر مقيمة</div></div>
     `;
 
     document.getElementById("admAgeBreakdown").innerHTML = `
@@ -1634,6 +1680,8 @@
           <tr><td>أسر بها ذوي إعاقة</td><td><strong>${disability}</strong></td></tr>
           <tr><td>أسر بها أمراض مزمنة</td><td><strong>${chronic}</strong></td></tr>
           <tr><td>أسر بها حامل أو مرضع</td><td><strong>${pregnant}</strong></td></tr>
+          <tr><td>🏕️ أسر نازحة</td><td><strong>${cntNazehStat}</strong></td></tr>
+          <tr><td>🏠 أسر مقيمة</td><td><strong>${cntMuqeemStat}</strong></td></tr>
         </tbody>
       </table></div>
     `;
@@ -1678,7 +1726,7 @@
       ['headName','اسم رب الأسرة'], ['phone','رقم الجوال'], ['altPhone','الجوال البديل'],
       ['socialStatus','الحالة الاجتماعية'], ['tentNumber','الخيمة / القطاع'],
       ['housingType','نوع السكن'], ['houseOwnership','ملكية البيت'],
-      ['totalCount','عدد الأفراد'], ['governorate','المحافظة الأصلية'], ['originalAddress','العنوان الأصلي']
+      ['totalCount','عدد الأفراد'], ['residencyType','التصنيف (نازح / مقيم)'], ['governorate','المحافظة الأصلية'], ['originalAddress','العنوان الأصلي']
     ];
     fields.forEach(([k,label]) => {
       const a = String(oldF[k] ?? '');
@@ -1732,6 +1780,7 @@
       "الجوال": f.phone || '',
       "الجوال البديل": f.altPhone || '',
       "عدد الأفراد": f.totalCount || (f.members||[]).length,
+      "التصنيف": f.residencyType || "نازح",
       "نوع السكن": housingLabel(f),
       "الخيمة/القطاع": f.tentNumber || '',
       "الحالة الاجتماعية": f.socialStatus || '',
@@ -1743,6 +1792,31 @@
     XLSX.utils.book_append_sheet(wb, ws, "كشف");
     XLSX.writeFile(wb, 'كشف_' + (names[statusKey]||statusKey) + '_' + new Date().toISOString().slice(0,10) + '.xlsx');
     toast('تم تحميل كشف ' + list.length + ' أسرة');
+  };
+  window.exportFamiliesByResidency = function(resType){
+    const list = state.adminFamilies.filter(fam => (fam.residencyType || "نازح") === resType);
+    if (!list.length) return toast('لا توجد أسر في فئة ' + resType);
+    const rows = list.map((f,i) => ({
+      "م": i+1,
+      "التصنيف": f.residencyType || "نازح",
+      "اسم رب الأسرة": f.headName,
+      "رقم الهوية": f.headId,
+      "الجوال": f.phone || '',
+      "الجوال البديل": f.altPhone || '',
+      "عدد الأفراد": f.totalCount || (f.members||[]).length,
+      "أسماء الأفراد": (f.members||[]).map(m=>m.name).join(" | "),
+      "نوع السكن": housingLabel(f),
+      "الخيمة/القطاع": f.tentNumber || '',
+      "الحالة الاجتماعية": f.socialStatus || '',
+      "المحافظة الأصلية": f.governorate || '',
+      "حالة التحديث": getFamilyUpdateStatus(f).label,
+      "آخر تحديث": f.updatedAt ? new Date(f.updatedAt).toLocaleDateString('ar-EG') : ''
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "كشف");
+    XLSX.writeFile(wb, 'كشف_' + resType + '_' + new Date().toISOString().slice(0,10) + '.xlsx');
+    toast('تم تحميل كشف ' + resType + ' - ' + list.length + ' أسرة');
   };
   window.openFamilyAuditModal = function(headId){
     const fam = state.adminFamilies.find(f => f.headId === headId);
@@ -1901,6 +1975,7 @@
               <strong>البيانات الجديدة المقترحة:</strong><br>
               الجوال: ${escapeHtml(nd.phone || '-')} (بديل: ${escapeHtml(nd.altPhone || '-')})<br>
               السكن: ${housingLabel(nd)} ${nd.tentNumber ? '(' + escapeHtml(nd.tentNumber) + ')' : ''}<br>
+              التصنيف: <strong>${escapeHtml(nd.residencyType || 'نازح')}</strong><br>
               الحالة: ${escapeHtml(nd.socialStatus || '-')} | الأفراد: <strong>${nd.totalCount || (nd.members||[]).length}</strong>
             </div>
             ${od ? `
@@ -1982,6 +2057,13 @@
     const elG = document.getElementById("cntGreen"); if (elG) elG.textContent = cGreen;
     const elY = document.getElementById("cntYellow"); if (elY) elY.textContent = cYellow;
     const elR = document.getElementById("cntRed"); if (elR) elR.textContent = cRed;
+    let cNaz = 0, cMuq = 0;
+    state.adminFamilies.forEach(fam => {
+      const rt = fam.residencyType || "نازح";
+      if (rt === "مقيم") cMuq++; else cNaz++;
+    });
+    const elN = document.getElementById("cntNazeh"); if (elN) elN.textContent = cNaz;
+    const elM = document.getElementById("cntMuqeem"); if (elM) elM.textContent = cMuq;
 
     const filtered = state.adminFamilies.filter(fam => {
       const st = getFamilyUpdateStatus(fam);
@@ -1998,6 +2080,8 @@
       if (f === "disability" && !fam.hasDisability) return false;
       if (f === "chronic" && !fam.hasChronic) return false;
       if (f === "pregnant" && !fam.hasPregnantNursing) return false;
+      if (f === "res_nazeh" && (fam.residencyType || "نازح") !== "نازح") return false;
+      if (f === "res_muqeem" && (fam.residencyType || "نازح") !== "مقيم") return false;
 
       if (!q) return true;
       const hay = `${fam.headName} ${fam.headId} ${fam.phone} ${fam.altPhone} ${fam.tentNumber || ''} ${(fam.members||[]).map(m => m.name + ' ' + m.id).join(' ')}`.toLowerCase();
@@ -2026,7 +2110,7 @@
       return `
       <tr class="${st.row}">
         <td>${i + 1}</td>
-        <td><strong>${escapeHtml(fam.headName)}</strong></td>
+        <td><strong>${escapeHtml(fam.headName)}</strong><br><span class="badge ${((fam.residencyType||"نازح")==="مقيم") ? "badge-blue" : "badge-amber"}">${(fam.residencyType||"نازح")==="مقيم" ? "🏠 مقيم" : "🏕️ نازح"}</span></td>
         <td>${escapeHtml(fam.headId)}</td>
         <td>${escapeHtml(fam.phone || '-')}</td>
         <td><span class="badge badge-blue">${fam.totalCount || (fam.members||[]).length}</span></td>
@@ -2115,7 +2199,8 @@
     { key: "altPhone", label: "الجوال البديل", def: false },
     { key: "housing", label: "نوع السكن", def: false },
     { key: "tentNumber", label: "الخيمة/القطاع", def: false },
-    { key: "socialStatus", label: "الحالة الاجتماعية", def: false }
+    { key: "socialStatus", label: "الحالة الاجتماعية", def: false },
+    { key: "residencyType", label: "التصنيف (نازح / مقيم)", def: true }
   ];
 
   const FAM_COLUMNS = [
@@ -2133,6 +2218,7 @@
     { key: "specials", label: "الحالات الخاصة", def: true },
     { key: "governorate", label: "المحافظة الأصلية", def: false },
     { key: "originalAddress", label: "العنوان الأصلي", def: false },
+    { key: "residencyType", label: "التصنيف (نازح / مقيم)", def: true },
     { key: "updateStatus", label: "حالة التحديث (أخضر/أصفر/أحمر)", def: false }
   ];
 
@@ -2187,6 +2273,8 @@
         if (housing === "بيت-ملك" && !(fam.housingType === "بيت" && fam.houseOwnership === "ملك")) return;
         if (housing === "بيت-مستأجر" && !(fam.housingType === "بيت" && fam.houseOwnership === "مستأجر")) return;
       }
+      const expRes = document.getElementById("expResidency") ? document.getElementById("expResidency").value : "";
+      if (expRes && (fam.residencyType || "نازح") !== expRes) return;
 
       if (mode === "families") {
         const minS = document.getElementById("expSizeMin").value;
@@ -2211,7 +2299,7 @@
         rows.push({
           headName: fam.headName, headId: fam.headId, headGender: fam.headGender,
           socialStatus: fam.socialStatus, phone: fam.phone, altPhone: fam.altPhone,
-          totalCount: sz, housing: housingLabel(fam), tentNumber: fam.tentNumber || "",
+          totalCount: sz, residencyType: fam.residencyType || "نازح", housing: housingLabel(fam), tentNumber: fam.tentNumber || "",
           wifeName: wife?.name || "", wifeId: wife?.id || "",
           specials: spList.join("، ") || "لا يوجد",
           governorate: fam.governorate || "", originalAddress: fam.originalAddress || "",
@@ -2237,7 +2325,7 @@
             memberName: m.name || "-", memberId: m.id || "-", relation: m.relation || "-",
             gender: m.gender || "-", dob: m.dob || "-", age: ageObj.text, health: m.health || "سليم",
             headName: fam.headName, headId: fam.headId, phone: fam.phone, altPhone: fam.altPhone,
-            housing: housingLabel(fam), tentNumber: fam.tentNumber || "", socialStatus: fam.socialStatus || "", updateStatus: getFamilyUpdateStatus(fam).label
+            housing: housingLabel(fam), tentNumber: fam.tentNumber || "", socialStatus: fam.socialStatus || "", residencyType: fam.residencyType || "نازح", updateStatus: getFamilyUpdateStatus(fam).label
           });
         });
       }
