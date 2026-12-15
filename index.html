@@ -645,6 +645,18 @@
             <label>عدد الأفراد إلى</label>
             <input type="number" id="expSizeMax" min="1" placeholder="مثلاً: 12" />
           </div>
+          <div class="form-group exp-fam-only hidden">
+            <label>فلتر فئة عمرية - زي بيت لاهيا</label>
+            <select id="expAgeBracket">
+              <option value="">الكل - بدون فلتر عمر</option>
+              <option value="0-2">عندها أطفال 0-2 فقط</option>
+              <option value="3-5">عندها أطفال 3-5 فقط</option>
+              <option value="6-18">عندها أطفال 6-18 فقط</option>
+              <option value="0-18">عندها أطفال 0-18 (كل الأطفال)</option>
+              <option value="19-60">عندها بالغين 19-60 فقط</option>
+              <option value="60+">عندها كبار +60 فقط</option>
+            </select>
+          </div>
           <div class="form-group">
             <label>فئة خاصة</label>
             <select id="expSpecial">
@@ -680,6 +692,7 @@
 
         <div class="mt-3">
           <label>اختر الأعمدة التي تريد استخراجها في ملف الإكسل:</label>
+          <p class="text-muted" style="font-size:12px;">تصنيف بيت لاهيا صار موجود هون: 0-2 / 3-5 / 6-18 / 19-60 / أكثر من 60 (ذكر وأنثى لكل فئة). العدد بينحسب من تاريخ ميلاد كل فرد، فلازم يكون تاريخ الميلاد معبّى لكل فرد عشان يطلع صح. لو فرد بدون تاريخ ميلاد ما بينحسب في أي فئة.</p>
           <div id="expColumnsBox" class="check-grid mt-2"></div>
         </div>
 
@@ -866,6 +879,36 @@
     if (years === 0) return { years: 0, text: `${months} شهر` };
     if (years < 3 && months > 0) return { years, text: `${years} سنة و ${months} شهر` };
     return { years, text: `${years} سنة` };
+  }
+
+  // تصنيف بيت لاهيا: عدد الأفراد حسب الفئة العمرية والجنس - 0-2 / 3-5 / 6-18 / 19-60 / +60
+  function getAgeBrackets(fam) {
+    const b = { "0-2": { m: 0, f: 0 }, "3-5": { m: 0, f: 0 }, "6-18": { m: 0, f: 0 }, "19-60": { m: 0, f: 0 }, "60+": { m: 0, f: 0 } };
+    const members = fam.members || [];
+    const withDob = members.filter(m => m.dob);
+    // لو الأسر المستوردة عندها importedBrackets ولسه ما عندها تواريخ ميلاد كاملة، استعملها
+    if (fam.importedBrackets && withDob.length < (fam.totalCount || members.length || 1)) {
+      Object.keys(b).forEach(k => { b[k].m += Number(fam.importedBrackets[k]?.m || 0); b[k].f += Number(fam.importedBrackets[k]?.f || 0); });
+      return b;
+    }
+    withDob.forEach(m => {
+      const y = calcAgeObj(m.dob).years;
+      if (y === null) return;
+      const k = y <= 2 ? "0-2" : y <= 5 ? "3-5" : y <= 18 ? "6-18" : y <= 60 ? "19-60" : "60+";
+      if (m.gender === "أنثى") b[k].f++; else b[k].m++;
+    });
+    return b;
+  }
+  function bracketsToExportFields(fam) {
+    const b = getAgeBrackets(fam);
+    return {
+      age_0_2_m: b["0-2"].m, age_0_2_f: b["0-2"].f,
+      age_3_5_m: b["3-5"].m, age_3_5_f: b["3-5"].f,
+      age_6_18_m: b["6-18"].m, age_6_18_f: b["6-18"].f,
+      age_19_60_m: b["19-60"].m, age_19_60_f: b["19-60"].f,
+      age_60p_m: b["60+"].m, age_60p_f: b["60+"].f,
+      age_0_18_total: b["0-2"].m + b["0-2"].f + b["3-5"].m + b["3-5"].f + b["6-18"].m + b["6-18"].f
+    };
   }
 
   function normalizeSocial(raw) {
@@ -1780,6 +1823,16 @@
       "الجوال": f.phone || '',
       "الجوال البديل": f.altPhone || '',
       "عدد الأفراد": f.totalCount || (f.members||[]).length,
+      "عدد الأفراد 0-2 (ذكر)": bracketsToExportFields(f).age_0_2_m,
+      "عدد الأفراد 0-2 (أنثى)": bracketsToExportFields(f).age_0_2_f,
+      "عدد الأفراد 3-5 (ذكر)": bracketsToExportFields(f).age_3_5_m,
+      "عدد الأفراد 3-5 (أنثى)": bracketsToExportFields(f).age_3_5_f,
+      "عدد الأفراد 6-18 (ذكر)": bracketsToExportFields(f).age_6_18_m,
+      "عدد الأفراد 6-18 (أنثى)": bracketsToExportFields(f).age_6_18_f,
+      "عدد الأفراد 19-60 (ذكر)": bracketsToExportFields(f).age_19_60_m,
+      "عدد الأفراد 19-60 (أنثى)": bracketsToExportFields(f).age_19_60_f,
+      "عدد الأفراد أكثر من 60 (ذكر)": bracketsToExportFields(f).age_60p_m,
+      "عدد الأفراد أكثر من 60 (أنثى)": bracketsToExportFields(f).age_60p_f,
       "التصنيف": f.residencyType || "نازح",
       "نوع السكن": housingLabel(f),
       "الخيمة/القطاع": f.tentNumber || '',
@@ -1804,6 +1857,16 @@
       "الجوال": f.phone || '',
       "الجوال البديل": f.altPhone || '',
       "عدد الأفراد": f.totalCount || (f.members||[]).length,
+      "عدد الأفراد 0-2 (ذكر)": bracketsToExportFields(f).age_0_2_m,
+      "عدد الأفراد 0-2 (أنثى)": bracketsToExportFields(f).age_0_2_f,
+      "عدد الأفراد 3-5 (ذكر)": bracketsToExportFields(f).age_3_5_m,
+      "عدد الأفراد 3-5 (أنثى)": bracketsToExportFields(f).age_3_5_f,
+      "عدد الأفراد 6-18 (ذكر)": bracketsToExportFields(f).age_6_18_m,
+      "عدد الأفراد 6-18 (أنثى)": bracketsToExportFields(f).age_6_18_f,
+      "عدد الأفراد 19-60 (ذكر)": bracketsToExportFields(f).age_19_60_m,
+      "عدد الأفراد 19-60 (أنثى)": bracketsToExportFields(f).age_19_60_f,
+      "عدد الأفراد أكثر من 60 (ذكر)": bracketsToExportFields(f).age_60p_m,
+      "عدد الأفراد أكثر من 60 (أنثى)": bracketsToExportFields(f).age_60p_f,
       "أسماء الأفراد": (f.members||[]).map(m=>m.name).join(" | "),
       "نوع السكن": housingLabel(f),
       "الخيمة/القطاع": f.tentNumber || '',
@@ -2211,6 +2274,16 @@
     { key: "phone", label: "رقم الجوال", def: true },
     { key: "altPhone", label: "الجوال البديل", def: true },
     { key: "totalCount", label: "عدد الأفراد", def: true },
+    { key: "age_0_2_m", label: "عدد الأفراد 0-2 (ذكر)", def: true },
+    { key: "age_0_2_f", label: "عدد الأفراد 0-2 (أنثى)", def: true },
+    { key: "age_3_5_m", label: "عدد الأفراد 3-5 (ذكر)", def: true },
+    { key: "age_3_5_f", label: "عدد الأفراد 3-5 (أنثى)", def: true },
+    { key: "age_6_18_m", label: "عدد الأفراد 6-18 (ذكر)", def: true },
+    { key: "age_6_18_f", label: "عدد الأفراد 6-18 (أنثى)", def: true },
+    { key: "age_19_60_m", label: "عدد الأفراد 19-60 (ذكر)", def: true },
+    { key: "age_19_60_f", label: "عدد الأفراد 19-60 (أنثى)", def: true },
+    { key: "age_60p_m", label: "عدد الأفراد أكثر من 60 (ذكر)", def: true },
+    { key: "age_60p_f", label: "عدد الأفراد أكثر من 60 (أنثى)", def: true },
     { key: "housing", label: "نوع السكن", def: true },
     { key: "tentNumber", label: "الخيمة/القطاع", def: false },
     { key: "wifeName", label: "اسم الزوجة", def: false },
@@ -2282,6 +2355,14 @@
         const sz = Number(fam.totalCount || (fam.members||[]).length);
         if (minS !== "" && sz < Number(minS)) return;
         if (maxS !== "" && sz > Number(maxS)) return;
+        const br = getAgeBrackets(fam);
+        const expBr = document.getElementById("expAgeBracket") ? document.getElementById("expAgeBracket").value : "";
+        if (expBr === "0-2" && (br["0-2"].m + br["0-2"].f) === 0) return;
+        if (expBr === "3-5" && (br["3-5"].m + br["3-5"].f) === 0) return;
+        if (expBr === "6-18" && (br["6-18"].m + br["6-18"].f) === 0) return;
+        if (expBr === "0-18" && (br["0-2"].m + br["0-2"].f + br["3-5"].m + br["3-5"].f + br["6-18"].m + br["6-18"].f) === 0) return;
+        if (expBr === "19-60" && (br["19-60"].m + br["19-60"].f) === 0) return;
+        if (expBr === "60+" && (br["60+"].m + br["60+"].f) === 0) return;
         if (special === "disability" && !fam.hasDisability) return;
         if (special === "chronic" && !fam.hasChronic) return;
         if (special === "pregnant" && !fam.hasPregnantNursing) return;
@@ -2299,7 +2380,7 @@
         rows.push({
           headName: fam.headName, headId: fam.headId, headGender: fam.headGender,
           socialStatus: fam.socialStatus, phone: fam.phone, altPhone: fam.altPhone,
-          totalCount: sz, residencyType: fam.residencyType || "نازح", housing: housingLabel(fam), tentNumber: fam.tentNumber || "",
+          totalCount: sz, ...bracketsToExportFields(fam), residencyType: fam.residencyType || "نازح", housing: housingLabel(fam), tentNumber: fam.tentNumber || "",
           wifeName: wife?.name || "", wifeId: wife?.id || "",
           specials: spList.join("، ") || "لا يوجد",
           governorate: fam.governorate || "", originalAddress: fam.originalAddress || "",
